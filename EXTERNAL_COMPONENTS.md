@@ -110,6 +110,12 @@ The pinned upstream model manager misleadingly reported cuda in its startup bann
 
 Le 6 décembre 2026, la synthèse française a réussi dans le clone indépendant : modèle et voix vérifiés, réponse HTTP 200, MP3 non silencieux de 58 028 octets, durée 3,62 s et fréquence 24 kHz. Les traces du moteur indiquent MPS avec repli CPU, malgré une mention cuda incohérente du gestionnaire et CUDA indisponible. Aucun port ouvert par le test, aucune commande physique ; pas de validation auditive indépendante. Le démarrage réel via le superviseur, une machine vierge et le déploiement Enki complet restent hors du périmètre de cette recette.
 
+### Actual supervisor startup / Démarrage réel via le superviseur
+
+On December 6, 2026, the independent Enki source tree was started on the reference infrastructure with `bash start.sh --public`. All six expected processes were running; the optional DNS Updater was absent. The local Gateway health endpoint returned status ok for gateway, enki, speech and music. The reconstructed Kokoro environment still matched all 134 distribution versions after the actual startup script ran. The existing remote MCP connection returned idle, available true and commands_enabled true via a read-only state request. No physical command was submitted in this check. Existing Keycloak, PostgreSQL, domain, certificate infrastructure, Pi and native adapter were reused; this does not establish clean-machine installation or a complete external exposure test.
+
+Le 6 décembre 2026, le dépôt indépendant a démarré sur l'infrastructure de référence en mode `--public` : six processus actifs, absence du DNS Updater, quatre composants en bonne santé et 134 versions Kokoro toujours conformes. La connexion MCP distante existante a retourné un état idle, disponible et commandes activées, sans commande physique. L'infrastructure OAuth/HTTPS et le Pi existants sont réutilisés ; cette recette ne démontre ni l'installation sur machines vierges ni l'ensemble des contrôles d'exposition.
+
 ## Raspberry Pi firmware and legacy transport / Micrologiciel et transport historique
 
 Reference PyNab installation observed on December 6, 2026:

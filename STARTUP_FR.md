@@ -407,6 +407,8 @@ Exécuter les suites Gateway et native (170 et 71 tests en v0.9.0 ; 169 et 71 au
 
 ## Qualification de la distribution générique
 
+Recette de bascule du 6 décembre 2026 : le dépôt indépendant a démarré avec `bash start.sh --public` sur l'infrastructure de référence (six services actifs, DNS Updater absent). `/v1/health` a retourné `status: ok` pour les quatre composants gateway, enki, speech et music. Les 134 versions Kokoro restent conformes après démarrage. La connexion MCP distante existante a retourné idle, disponible et commandes activées, sans commande physique. Les contrôles d'exposition et la recette physique de cette bascule restent distincts.
+
 Les trois Caddyfiles ont été adaptés avec succès le 6 décembre 2026 avec des paramètres fictifs. Deux avertissements de formatage, sans erreur de syntaxe. Pour contrôler également la structure JSON de la configuration HTTPS publique, depuis la racine :
 
 ```bash

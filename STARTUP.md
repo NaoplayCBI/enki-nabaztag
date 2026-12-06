@@ -407,6 +407,8 @@ December 6, 2026: targeted resilience and operations review, HTTP 200 health che
 
 ## Generic distribution qualification
 
+December 6, 2026 cutover acceptance: the independent source tree started with `bash start.sh --public` on the reference infrastructure (six running services; no DNS Updater). `/v1/health` returned `status: ok` for gateway, enki, speech and music. All 134 Kokoro versions still matched after startup. The existing remote MCP connection returned idle, available and commands enabled, with no physical command submitted. Exposure checks and physical acceptance of this cutover remain separate.
+
 All three Caddyfiles were adapted successfully on December 6, 2026 with synthetic settings. Two formatting warnings, no syntax error. To also check the public HTTPS configuration's adapted JSON structure, run from the root:
 
 ```bash
