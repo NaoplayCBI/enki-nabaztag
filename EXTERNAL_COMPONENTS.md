@@ -40,9 +40,15 @@ For a **fresh** Kokoro checkout within an independent Enki source tree, with uv 
   ROOT="$(pwd -P)"
   test "$(uname -s)" = Darwin
   test "$(uname -m)" = arm64
+  test -f "$ROOT/requirements/kokoro-macos-arm64-py312.txt"
+  test -f "$ROOT/scripts/check_kokoro_versions.py"
   cd "$ROOT/Kokoro-FastAPI"
   test "$(git rev-parse HEAD)" = b59f648ba180460f7768c523d277d3c3c9c5a3a9
-  test ! -e .venv && test ! -L .venv
+  test -z "$(git status --porcelain --untracked-files=no)"
+  if [ -e .venv ] || [ -L .venv ]; then
+    echo "Existing Kokoro environment; refusing to replace it." >&2
+    exit 1
+  fi
   uv venv --managed-python --python 3.12.16 .venv
   uv pip sync --python .venv/bin/python "$ROOT/requirements/kokoro-macos-arm64-py312.txt"
   uv pip install --python .venv/bin/python --no-deps -e .
