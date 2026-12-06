@@ -76,7 +76,7 @@ Les secrets, adresses LAN et paramètres de déploiement sont définis dans une 
 
 ## Historique des recettes
 
-Les décomptes de tests des jalons ci-dessous sont historiques ; le bilan final de la v0.9.0 est de 241 tests. Projet personnel, indépendant de tout usage professionnel.
+Les décomptes des jalons ci-dessous sont historiques : 241 tests dans l'implémentation de référence v0.9.0 initiale, 254 dans cette distribution indépendante.
 
 ## Presence (v0.8.0)
 
@@ -86,7 +86,7 @@ Consultation de l'état via REST et MCP (sept outils au total), supervision et d
 
 Sessions OAuth offline configurées dans Keycloak : 90 jours d'inactivité, maximum 365 jours, jetons d'accès de 5 minutes et rotation des refresh tokens. La persistance de la connexion existante après redémarrage a été validée par l'utilisateur. La durée maximale n'est pas une garantie de reconnexion transparente côté client.
 
-Liste explicite des UUID autorisés via ENKI_ALLOWED_SUBS (ou ancien ENKI_ALLOWED_SUB, jamais les deux). Le rôle enki:speak reste obligatoire. Validation partagée entre superviseur et MCP. 94 tests unitaires réussis et démarrage public validé avec la liste. La recette OAuth de bout en bout avec une seconde identité et sa révocation n'a pas été démontrée : le compte ChatGPT gratuit familial ne permet pas l'installation du MCP personnalisé dans le parcours testé. Aucun partage ni publication du plugin.
+Liste explicite des UUID autorisés via ENKI_ALLOWED_SUBS (ou ancien ENKI_ALLOWED_SUB, jamais les deux). Le rôle enki:speak reste obligatoire. Validation partagée entre superviseur et MCP. 94 tests unitaires réussis et démarrage public validé avec la liste. La recette OAuth de bout en bout avec une seconde identité et sa révocation n'a pas été démontrée à ce jalon.
 
 ## Reliability (v0.9.0)
 

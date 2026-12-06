@@ -412,7 +412,7 @@ Recette historique : les décomptes de tests et paramètres d'époque ne constit
 - Chaque JWT doit toujours satisfaire signature RS256, issuer, audience, client, expiration, type Bearer, UUID autorisé et rôle enki:speak. Le sujet retourné est celui du JWT validé. Aucun élargissement des capacités physiques ou des routes publiques.
 - Keycloak : offline session idle 90 jours, max limited activé, max 365 jours, access token 5 minutes, rotation avec réutilisation maximale 0. offline_access configuré en scope Default du client enki-chatgpt ; vérifier les sessions offline. Persistance du compte existant confirmée par l'utilisateur, pas de garantie annuelle côté client.
 - Pour révoquer : désactiver le compte ou retirer le rôle et révoquer ses sessions offline dans Keycloak ; un JWT déjà émis peut rester valide jusqu'à expiration. Retirer également son UUID de la liste et redémarrer pour refuser les nouvelles invocations sans attendre cette expiration. Ne pas interrompre une commande déjà soumise en supposant qu'une révocation l'annule.
-- Validation utilisateur : 94 tests unitaires, démarrage public avec plusieurs UUID et persistance OAuth du compte existant. Tests JWT simulés pour deux identités et refus d'un tiers ou d'un rôle absent. La recette réelle d'une seconde identité et sa révocation restent ouvertes (installation MCP indisponible sur le compte familial gratuit testé). Pas de publication ni de partage du plugin.
+- Validation utilisateur : 94 tests unitaires, démarrage public avec plusieurs UUID et persistance OAuth du compte existant. Tests JWT simulés pour deux identités et refus d'un tiers ou d'un rôle absent. La recette réelle d'une seconde identité et sa révocation n'ont pas été démontrées à ce jalon.
 
 ## Reliability — jalon 9.6
 

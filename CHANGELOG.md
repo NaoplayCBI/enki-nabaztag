@@ -26,6 +26,8 @@ Reference implementation accepted December 6, 2026. This independent source dist
 - Post-playback RAM spool empty with expected owner and mode 0700. All 19 HTTPS checks from the home-network Mac passed (14 forbidden paths returned 404, three public metadata endpoints returned 200, two unauthorized MCP requests returned 401; TLS certificate verification enabled). Four additional browser checks on an external mobile network were user-confirmed: MCP resource metadata and OIDC discovery accessible, /admin/ and /docs denied. This does not constitute a full external network exposure assessment.
 - Kokoro source and Python environment reconstructed on the reference Apple Silicon Mac, 134 distribution versions matched; pinned model/voice integrity verified and real French MP3 synthesis succeeded.
 
+Pre-publication confidentiality review (snapshot `a3981ee`, December 6, 2026): Gitleaks scanned 19 commits and reported no leaks. A separate local exact-value search covered all 19 reachable commits and 134 distinct blobs against 19 known private values, with zero matches. The history has one root and no merge commits; all 19 author and 19 committer email fields use GitHub noreply addresses. These targeted checks are not a guarantee of absence of every secret or personal datum.
+
 See [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md) and the [operations guide](STARTUP.md) for precise evidence and limitations. Reference deployment acceptance is not evidence of qualification on a clean machine or of comprehensive external HTTPS exposure verification. The obsolete historical Pi OS, unencrypted LAN audio and legacy unauthenticated web interfaces remain documented risks. No guaranteed acoustic confirmation.
 
 ## Français

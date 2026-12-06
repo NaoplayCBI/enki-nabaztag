@@ -76,7 +76,7 @@ Secrets, LAN addresses and deployment settings belong in unversioned local confi
 
 ## Historical acceptance
 
-The milestone test counts below are historical; the final v0.9.0 result is 241 tests. A personal project, independent of professional use.
+The milestone test counts below are historical: 241 tests in the original v0.9.0 reference implementation, 254 in this independent distribution.
 
 ## Presence (v0.8.0)
 
@@ -86,11 +86,11 @@ State queries through REST and MCP (seven tools in total), supervision and local
 
 Keycloak offline OAuth sessions are configured with a 90-day inactivity limit, a maximum lifetime of 365 days, five-minute access tokens and refresh token rotation. Persistence of the existing connection after restarting was confirmed by the user. The maximum session lifetime does not guarantee seamless reconnection on the client side.
 
-Explicit allowlist of authorized UUIDs through `ENKI_ALLOWED_SUBS` (or the legacy `ENKI_ALLOWED_SUB`, never both). The `enki:speak` role remains mandatory. Validation is shared by the supervisor and MCP server. All 94 unit tests passed and public-mode startup with the allowlist was validated. End-to-end OAuth testing with a second identity and its revocation were not demonstrated: the free family ChatGPT account could not install the custom MCP server through the tested workflow. The plugin has not been shared or published.
+Explicit allowlist of authorized UUIDs through `ENKI_ALLOWED_SUBS` (or the legacy `ENKI_ALLOWED_SUB`, never both). The `enki:speak` role remains mandatory. Validation is shared by the supervisor and MCP server. All 94 unit tests passed and public-mode startup with the allowlist was validated. End-to-end OAuth testing with a second identity and its revocation were not demonstrated at this milestone.
 
 ## Reliability (v0.9.0)
 
-Milestone 9.6 — Verified Audio Delivery was accepted on December 5, 2026: 153 Gateway/MCP tests and 64 native adapter tests passed (217 total). Short speech and the complete poem *Le Dormeur du val* were heard by the user after MCP returned `completed` with explicit integrity verification. The RAM spool was empty afterward.
+Milestone 9.6 — Verified Audio Delivery was accepted on December 5, 2026: 153 Gateway/MCP tests and 64 native adapter tests passed (217 total). Short and long speech were heard by the user after MCP returned `completed` with explicit integrity verification. The RAM spool was empty afterward.
 
 With verified native audio enabled, the rabbit downloads and verifies the entire audio file before local playback. No automatic streaming fallback or retry on uncertain outcomes. At milestone 9.6, audio with choreography still used the historical transport. See the architecture and operations guides for configuration and limitations.
 
