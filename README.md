@@ -41,7 +41,7 @@ The Gateway exposes domain capabilities independently of the speech engine and N
 
 Start with the architecture to understand the system, then consult the operations guide to install or start it. See [external component provenance](EXTERNAL_COMPONENTS.md), [changelog](CHANGELOG.md), [contribution guide](CONTRIBUTING.md) and [security policy](SECURITY.md).
 
-## Capabilities — v0.9.0
+## Capabilities — v1.0.0
 
 - Speech: local French speech synthesis with Kokoro, FFmpeg and FFprobe.
 - Music: local rendering of original MIDI compositions with FluidSynth, 128 General MIDI programs, and musical accompaniment before, during or after speech.
@@ -75,7 +75,7 @@ Do not expose internal services or Raspberry Pi interfaces directly to the Inter
 
 ## Qualification
 
-Version v0.9.0 was qualified on December 6, 2026 on the reference infrastructure:
+The implementation underlying v1.0.0 was qualified on December 6, 2026 on the reference infrastructure:
 
 - 254 automated tests passed on macOS and Ubuntu (170 Gateway/MCP, 71 Native Adapter, 13 configuration/DNS).
 - Reconstructed Kokoro environment, all 134 distribution versions matched, real speech synthesis validated.

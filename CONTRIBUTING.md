@@ -25,6 +25,8 @@ Keep tests deterministic and hardware-independent wherever possible. Add a regre
 
 ## Changes and review
 
+Enki uses semantic versioning for its public REST and MCP contracts: patch releases fix defects without breaking compatibility, minor releases add backward-compatible capabilities, and major releases may introduce breaking changes. Review and document any contract change before merging it.
+
 - Keep pull requests focused and explain the problem, design trade-offs, safety impact and evidence.
 - Preserve the Gateway's domain-level interfaces and explicit trust boundaries. Native failures must not silently select the legacy transport; unknown outcomes must not trigger automatic replays.
 - Keep English and French documentation consistent when changing configuration or behavior. Document changes to local requirements, licenses and trust boundaries; review lockfile diffs.
@@ -35,5 +37,7 @@ Keep tests deterministic and hardware-independent wherever possible. Add a regre
 Les corrections, rapports de bugs reproductibles et améliorations ciblées sont les bienvenus. Pour une évolution importante, discuter d'abord de son périmètre. Aucun engagement de support individuel ou d'acceptation systématique des contributions.
 
 Lire [README_FR.md](README_FR.md), [ARCHITECTURE_FR.md](ARCHITECTURE_FR.md), [STARTUP_FR.md](STARTUP_FR.md) et [SECURITY.md](SECURITY.md). Utiliser un clone indépendant et des données fictives. Les commandes ci-dessus préparent les dépendances verrouillées puis lancent les trois suites sans matériel. Ajouter des tests de non-régression et préciser les éventuelles recettes physiques réalisées. Ne pas affaiblir les contrôles d'autorisation, introduire de repli implicite ou de rejeu automatique.
+
+Enki applique le versionnement sémantique à ses contrats publics REST et MCP : les versions correctives corrigent les défauts sans rupture, les versions mineures ajoutent des capacités rétrocompatibles et les versions majeures peuvent introduire des ruptures de compatibilité. Toute modification d'un contrat doit être examinée et documentée avant intégration.
 
 Mettre à jour les deux versions de la documentation et conserver les mentions de licence. Ne soumettre que des contenus dont on détient les droits nécessaires. Les contributions intentionnellement proposées à l'intégration relèvent de la section 5 de la licence Apache-2.0, sauf indication explicite contraire.

@@ -1,8 +1,8 @@
 # External component provenance / Provenance des composants externes
 
-Reference installation: macOS on Apple Silicon, Enki v0.9.0, observed on December 6, 2026. These are identification and integrity records, not an installer and not proof that a fresh deployment has been qualified.
+Reference installation for Enki v1.0.0: macOS on Apple Silicon, observed on December 6, 2026 before the release version update. These are identification and integrity records, not an installer and not proof that a fresh deployment has been qualified.
 
-Installation de référence : macOS sur Apple Silicon, Enki v0.9.0, constat du 6 décembre 2026. Ces références identifient les composants et leurs empreintes ; elles ne constituent ni un installateur ni la qualification d'une installation neuve.
+Installation de référence pour Enki v1.0.0 : macOS sur Apple Silicon, constat du 6 décembre 2026 avant la mise à jour du numéro de version. Ces références identifient les composants et leurs empreintes ; elles ne constituent ni un installateur ni la qualification d'une installation neuve.
 
 ## Kokoro-FastAPI
 

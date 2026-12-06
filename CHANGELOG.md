@@ -1,8 +1,8 @@
 # Changelog / Historique des versions
 
-## v0.9.0 — Initial public release / Première version publique
+## v1.0.0 — Initial public release / Première version publique
 
-Qualified on the reference infrastructure on December 6, 2026. This is the first public source release, with configurable deployment settings.
+First public source release, with configurable deployment settings, based on the implementation qualified on the reference infrastructure on December 6, 2026. The release version update changes version identifiers, not runtime behavior. The physical and integration evidence below was collected before that update.
 
 ### Capabilities
 
@@ -31,6 +31,8 @@ See [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md) and the [operations guide](
 
 ## Français
 
-Première version publique : synthèse et musique locales, commandes physiques et consultation d'état via REST/MCP, transport natif vérifié, OAuth facultatif, autonomie de PyNab et configuration de déploiement générique.
+Première version publique, fondée sur l'implémentation qualifiée le 6 décembre 2026. La mise à jour du numéro de version ne modifie pas le comportement fonctionnel ; les preuves physiques et d'intégration ci-dessous ont été recueillies avant cette mise à jour.
+
+Capacités : synthèse et musique locales, commandes physiques et consultation d'état via REST/MCP, transport natif vérifié, OAuth facultatif, autonomie de PyNab et configuration de déploiement générique.
 
 254 tests automatisés réussis, reconstruction de Kokoro sur le Mac de référence et synthèse française réelle validée. La bascule publique sans DNS Updater et la recette physique MCP distante (parole, musique originale et expression synchronisée) ont réussi sur l'infrastructure de référence. Les recettes physiques de référence, les limites et les preuves sont consignées dans [STARTUP_FR.md](STARTUP_FR.md) et [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md). Le résultat ne constitue pas une qualification sur machine vierge ni une garantie de restitution physique.

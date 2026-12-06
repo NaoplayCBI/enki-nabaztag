@@ -1,8 +1,8 @@
-# Enki — Exploitation — v0.9.0
+# Enki — Exploitation — v1.0.0
 
 [English](STARTUP.md) | [Français](STARTUP_FR.md)
 
-Référence v0.9.0, qualifiée le 6 décembre 2026 : 254 tests automatisés réussis, configuration native intégrale, démarrage public et recette physique MCP distante sur l'infrastructure de référence. Ce guide suppose un PyNab fonctionnel et les composants externes nécessaires ; ce n'est pas un installateur complet sur machines vierges.
+Référence v1.0.0, fondée sur l'implémentation qualifiée le 6 décembre 2026 : 254 tests automatisés réussis, configuration native intégrale, démarrage public et recette physique MCP distante sur l'infrastructure de référence. Ce guide suppose un PyNab fonctionnel et les composants externes nécessaires ; ce n'est pas un installateur complet sur machines vierges.
 
 ## Prérequis
 
@@ -179,7 +179,7 @@ Actualiser le plugin si nécessaire pour découvrir sept outils dont enki_get_st
 
 ### Développement nocturne
 
-Conserver nabclockd actif en exploitation. Pour un essai local volontaire, un clic physique peut déclencher une dérogation native de réveil ; le code installé utilise sleep_wakeup_override et l'efface lorsque l'horaire rejoint l'état demandé. Pour des tests natifs isolés, l'administrateur peut temporairement arrêter nabclockd par SSH, tester wakeup via nc localhost 10543, puis rétablir le service et les horaires habituels. Ne pas laisser le service arrêté en exploitation. Les horaires personnalisés avant 03h00 utilisent le jour précédent. SSH administration par clé distincte ; clé applicative restreinte au Native Adapter en v0.9.0, sans opération de réveil/sommeil ni port Nabd exposé. Attention : les commandes de test peuvent produire du son, même de nuit.
+Conserver nabclockd actif en exploitation. Pour un essai local volontaire, un clic physique peut déclencher une dérogation native de réveil ; le code installé utilise sleep_wakeup_override et l'efface lorsque l'horaire rejoint l'état demandé. Pour des tests natifs isolés, l'administrateur peut temporairement arrêter nabclockd par SSH, tester wakeup via nc localhost 10543, puis rétablir le service et les horaires habituels. Ne pas laisser le service arrêté en exploitation. Les horaires personnalisés avant 03h00 utilisent le jour précédent. SSH administration par clé distincte ; clé applicative restreinte au Native Adapter en v1.0.0, sans opération de réveil/sommeil ni port Nabd exposé. Attention : les commandes de test peuvent produire du son, même de nuit.
 
 ### Tests
 
@@ -395,7 +395,7 @@ Sur le Mac, examiner uniquement les métadonnées des répertoires : `find "${TM
 
 Exécuter les suites Gateway et native (170 et 71 tests). Vérifier métadonnées publiques 200, routes administratives/internes 404, POST /mcp anonyme et bearer invalide 401 avec WWW-Authenticate. Vérifier l'absence de Server et Alt-Svc sur les réponses publiques testées. Utiliser le nom public réel et un réseau mobile distinct pour les contrôles externes. Confirmer manuellement la restitution uniquement avec Enki éveillé et idle ; un rejet pendant le sommeil est attendu. Voir l'architecture pour les risques résiduels.
 
-## Recette finale v0.9.0
+## Recette finale v1.0.0
 
 Le 6 décembre 2026, les 254 tests automatisés ont réussi. Les contrôles de déploiement et la recette physique sont détaillés ci-dessous. Tous les scénarios de panne n'ont pas été reproduits sur le matériel.
 

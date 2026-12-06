@@ -1,4 +1,4 @@
-# Enki Gateway — v0.9.0
+# Enki Gateway — v1.0.0
 
 The Gateway source is `gateway.py` in this directory; the MCP adapter is `mcp_server.py`. Use the repository root scripts for service lifecycle. The editable Python package is not the recommended standalone launcher.
 

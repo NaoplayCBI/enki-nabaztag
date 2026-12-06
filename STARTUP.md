@@ -1,8 +1,8 @@
-# Enki — Operations — v0.9.0
+# Enki — Operations — v1.0.0
 
 [English](STARTUP.md) | [Français](STARTUP_FR.md)
 
-v0.9.0, qualified on December 6, 2026: 254 automated tests passed, full native configuration, public-mode startup and remote MCP physical acceptance on the reference infrastructure. This guide assumes working PyNab and installed external components; it is not a turnkey clean-machine installer.
+v1.0.0, based on the implementation qualified on December 6, 2026: 254 automated tests passed, full native configuration, public-mode startup and remote MCP physical acceptance on the reference infrastructure. This guide assumes working PyNab and installed external components; it is not a turnkey clean-machine installer.
 
 ## Prerequisites
 
@@ -179,7 +179,7 @@ Refresh the plugin if needed to discover seven tools including enki_get_state. T
 
 ### Night-time development
 
-Keep nabclockd running in normal operation. For a deliberate local test, a physical button click can trigger a native wake-up override; the installed code uses sleep_wakeup_override and clears it when the schedule matches the requested state. For isolated native tests, the administrator can temporarily stop nabclockd over SSH, test wakeup via nc localhost 10543, then restore the service and normal schedule. Do not leave the service stopped in normal operation. Customized schedules before 03:00 use the preceding day. SSH administration uses a separate key; v0.9.0 application SSH is restricted to the Native Adapter, with no sleep/wake operation or exposed Nabd port. Caution: test commands may produce sound, including at night.
+Keep nabclockd running in normal operation. For a deliberate local test, a physical button click can trigger a native wake-up override; the installed code uses sleep_wakeup_override and clears it when the schedule matches the requested state. For isolated native tests, the administrator can temporarily stop nabclockd over SSH, test wakeup via nc localhost 10543, then restore the service and normal schedule. Do not leave the service stopped in normal operation. Customized schedules before 03:00 use the preceding day. SSH administration uses a separate key; v1.0.0 application SSH is restricted to the Native Adapter, with no sleep/wake operation or exposed Nabd port. Caution: test commands may produce sound, including at night.
 
 ### Tests
 
@@ -395,7 +395,7 @@ On the Mac, inspect only directory metadata: `find "${TMPDIR:-/tmp}" -maxdepth 1
 
 Run the Gateway and native suites (170 and 71 tests). Check public metadata returns 200, admin/internal routes 404, anonymous and invalid-bearer POST /mcp 401 with WWW-Authenticate. Check Server and Alt-Svc are absent on tested public responses. Use the actual public hostname and a separate mobile network for external checks. Confirm playback manually only with Enki awake and idle; an asleep rejection is expected. See architecture for residual risks.
 
-## Final v0.9.0 acceptance
+## Final v1.0.0 acceptance
 
 On December 6, 2026, all 254 automated tests passed. Deployment checks and physical acceptance are detailed below. Not every failure scenario was reproduced on hardware.
 

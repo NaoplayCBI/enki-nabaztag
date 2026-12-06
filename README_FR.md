@@ -41,7 +41,7 @@ La Gateway expose des capacités métier indépendantes du moteur vocal et des i
 
 Commencer par l'architecture pour comprendre le système, puis consulter le guide d'exploitation pour l'installer ou le démarrer. Voir aussi la [provenance des composants](EXTERNAL_COMPONENTS.md), l'[historique des versions](CHANGELOG.md), le [guide de contribution](CONTRIBUTING.md) et la [politique de sécurité](SECURITY.md).
 
-## Capacités — v0.9.0
+## Capacités — v1.0.0
 
 - Parole : synthèse vocale locale en français avec Kokoro, FFmpeg et FFprobe.
 - Musique : rendu local de compositions MIDI originales avec FluidSynth, 128 programmes General MIDI, accompagnement musical avant, pendant ou après la parole.
@@ -75,7 +75,7 @@ Ne pas exposer directement les services internes ou les interfaces du Raspberry 
 
 ## Qualification
 
-La version v0.9.0 a été qualifiée le 6 décembre 2026 sur l'infrastructure de référence :
+L'implémentation sur laquelle repose la v1.0.0 a été qualifiée le 6 décembre 2026 sur l'infrastructure de référence :
 
 - 254 tests automatisés réussis sur macOS et Ubuntu (170 Gateway/MCP, 71 Native Adapter, 13 configuration/DNS).
 - Reconstruction de l'environnement Kokoro, 134 distributions conformes et synthèse réelle validée.
