@@ -413,7 +413,7 @@ All three Caddyfiles were adapted successfully on December 6, 2026 with syntheti
 python3 scripts/check_caddy_config.py
 ```
 
-This static check does not start Caddy or exercise actual requests, authentication or TLS. It is separate from the 254 automated tests and requires Caddy to be installed.
+This check passed on December 6, 2026 with Caddy on the reference Mac: expected hostname/listener, HTTP/1.1 and HTTP/2, two MCP routes, seven identity path patterns, loopback upstreams, forwarded headers, disabled admin API, Server header removal and default 404. This static check does not start Caddy or exercise actual requests, authentication or TLS. It is separate from the 254 automated tests and requires Caddy to be installed.
 
 
 All three suites were run separately on macOS on December 6, 2026: 254 tests passed. Use `bash test.sh` to reproduce them without hardware. The isolated runner subsequently passed all 254 tests on macOS; the first Ubuntu GitHub Actions workflow (commit ee1b65a) also succeeded. End-to-end acceptance remains separate: Caddy configuration, local/OAuth/HTTPS startup, OAuth metadata, absence of the DNS Updater with --public alone, optional DNS modes, physical acceptance and exposure checks. Automated tests require no real DNS changes.
