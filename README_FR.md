@@ -39,7 +39,7 @@ La Gateway expose des capacités métier indépendantes du moteur vocal et des i
 | [ARCHITECTURE_FR.md](ARCHITECTURE_FR.md) | Architecture logicielle, composants, interfaces, cinématique des appels, sécurité et limites. |
 | [STARTUP_FR.md](STARTUP_FR.md) | Prérequis, configuration locale, démarrage, arrêt, tests et exploitation du mode public. |
 
-Commencer par l'architecture pour comprendre le système, puis consulter le guide d'exploitation pour l'installer ou le démarrer.
+Commencer par l'architecture pour comprendre le système, puis consulter le guide d'exploitation pour l'installer ou le démarrer. Voir aussi la [provenance des composants](EXTERNAL_COMPONENTS.md), l'[historique des versions](CHANGELOG.md), le [guide de contribution](CONTRIBUTING.md) et la [politique de sécurité](SECURITY.md).
 
 ## État du projet — distribution de v0.9.0 Reliability
 
@@ -54,7 +54,7 @@ Distribution indépendante : 254 tests automatisés réussis le 6 décembre 2026
 - Reverse proxy Caddy, certificat public Let's Encrypt, surveillance DNS Gandi facultative et supervision des services.
 - Découverte et invocation du MCP depuis ChatGPT validées ; reformulation et restitution physique distante validées le 1er décembre 2026 par l'utilisateur.
 
-Le statut d'une commande ne garantit pas que le message a été entendu. Le projet ne met en œuvre ni écoute du foyer ni accès au microphone.
+Le statut d'une commande ne garantit pas que le message a été entendu. Le projet ne met en œuvre ni écoute du foyer ni accès au microphone. Le transport natif de référence ne nécessite pas NabBlockly ; ne pas exposer directement les interfaces historiques à Internet.
 
 ## Tests sans matériel
 

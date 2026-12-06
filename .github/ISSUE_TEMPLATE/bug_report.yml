@@ -1,0 +1,46 @@
+name: Bug report / Rapport de bug
+description: Report a reproducible, non-security issue.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For vulnerabilities, use SECURITY.md and private reporting. Do not include secrets, real household details, private URLs, addresses, tokens, keys or unredacted logs.
+  - type: input
+    id: revision
+    attributes:
+      label: Enki version or commit
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Relevant environment
+      description: OS, Python, component versions and transport mode. Use fictitious configuration values.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Prefer isolated or mocked reproduction; do not send commands to another person's device.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized evidence and test results
+      description: No private logs or deployment details.
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Privacy and security
+      options:
+        - label: I checked that this report contains no secrets, household data or vulnerability details.
+          required: true

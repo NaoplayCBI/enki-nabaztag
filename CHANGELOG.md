@@ -1,0 +1,33 @@
+# Changelog / Historique des versions
+
+## v0.9.0 — Reliability
+
+Reference implementation accepted December 6, 2026. This independent source distribution preserves the functional scope of that version, with generic deployment configuration and no inherited private Git history.
+
+### Capabilities
+
+- Local French speech synthesis, original MIDI music, LED and ear control, silent animation, synchronized speech/music/choreography, and read-only state queries.
+- Authenticated local REST Gateway and seven MCP tools; optional OAuth-protected remote MCP.
+- Restricted SSH Native Adapter, verified SHA-256 audio delivery, synchronized native expressions, private transient audio storage and explicit playback outcomes.
+- Autonomous PyNab sleep behavior; no household listening, remote wake-up, silent legacy fallback or automatic retry of unknown outcomes.
+
+### Source distribution
+
+- Apache-2.0 license and third-party notices.
+- Configurable public hostname and OAuth settings, optional Gandi DNS updater, local-only startup by default.
+- Bilingual architecture and operations documentation; external component provenance and reference package inventory.
+- Isolated test runner and read-only-permission GitHub Actions workflow.
+
+### Acceptance evidence
+
+- Reference deployment: 170 Gateway/MCP and 71 Native Adapter tests passed; physical speech, music and synchronized expression confirmed separately.
+- Independent source distribution: 254 automated tests passed on macOS and Ubuntu, including 13 configuration/DNS tests.
+- Kokoro source and Python environment reconstructed on the reference Apple Silicon Mac, 134 distribution versions matched; pinned model/voice integrity verified and real French MP3 synthesis succeeded.
+
+See [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md) and the [operations guide](STARTUP.md) for precise evidence and limitations. Reference deployment acceptance is not evidence of qualification on a clean machine or of an independently verified generic HTTPS deployment. The obsolete historical Pi OS, unencrypted LAN audio and legacy unauthenticated web interfaces remain documented risks. No guaranteed acoustic confirmation.
+
+## Français
+
+Cette distribution indépendante conserve les capacités de v0.9.0 Reliability : synthèse et musique locales, commandes physiques et consultation d'état via REST/MCP, transport natif vérifié, OAuth facultatif et autonomie de PyNab. Elle généralise la configuration de déploiement, sans reprise de l'historique Git privé.
+
+254 tests automatisés réussis, reconstruction de Kokoro sur le Mac de référence et synthèse française réelle validée. Les recettes physiques de référence, les limites et les preuves sont consignées dans [STARTUP_FR.md](STARTUP_FR.md) et [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md). Le résultat ne constitue pas une qualification sur machine vierge ni une garantie de restitution physique.

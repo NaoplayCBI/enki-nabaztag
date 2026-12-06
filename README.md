@@ -39,7 +39,7 @@ The Gateway exposes domain capabilities independently of the speech engine and N
 | Software architecture, components, interfaces, call flows, security and limitations | [ARCHITECTURE.md](ARCHITECTURE.md) | [ARCHITECTURE_FR.md](ARCHITECTURE_FR.md) |
 | Prerequisites, local configuration, startup, shutdown, tests and public-mode operations | [STARTUP.md](STARTUP.md) | [STARTUP_FR.md](STARTUP_FR.md) |
 
-Start with the architecture to understand the system, then consult the operations guide to install or start it.
+Start with the architecture to understand the system, then consult the operations guide to install or start it. See [external component provenance](EXTERNAL_COMPONENTS.md), [changelog](CHANGELOG.md), [contribution guide](CONTRIBUTING.md) and [security policy](SECURITY.md).
 
 ## Project status — v0.9.0 Reliability distribution
 
@@ -54,7 +54,7 @@ Independent distribution: 254 automated tests passed on December 6, 2026 (170 Ga
 - Caddy reverse proxy, public Let's Encrypt certificate, optional Gandi DNS monitoring and service supervision.
 - MCP discovery and invocation from ChatGPT validated; message reformulation and remote physical playback confirmed by the user on December 1, 2026.
 
-Command status does not guarantee that anyone heard the message. The project implements neither household listening nor microphone access.
+Command status does not guarantee that anyone heard the message. The project implements neither household listening nor microphone access. The reference native transport does not require NabBlockly; do not expose the historical interfaces directly to the Internet.
 
 ## Hardware-independent tests
 
