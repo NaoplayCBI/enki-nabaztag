@@ -2,7 +2,7 @@
 
 [English](ARCHITECTURE.md) | [Français](ARCHITECTURE_FR.md)
 
-Référence : v0.9.0 — Reliability, recette finale du 6 décembre 2026 (241 tests automatisés réussis sur l'installation de référence). La distribution générique a ensuite réussi 254 tests automatisés (dont 13 de configuration/DNS) ; la recette de bout en bout de son déploiement reste à effectuer. Les sections suivantes décrivent le code de la distribution, et les recettes datées conservent les preuves historiques.
+Référence : v0.9.0, qualifiée le 6 décembre 2026 sur l'infrastructure de référence. 254 tests automatisés réussis sur macOS et Ubuntu ; démarrage public, accès MCP distant et restitution physique confirmés. Voir le guide d'exploitation pour la recette détaillée et ses limites.
 
 ## 1. Architecture générale
 
@@ -358,7 +358,7 @@ Express valide la chronologie avant synthèse, mesure le MP3, calcule sa durée 
 
 Le moteur vocal et les interfaces matérielles sont substituables derrière les contrats d'API, sous réserve d'adaptations. Le consommateur n'a pas à connaître FFmpeg, les IP ou les détails de PyNab.
 
-La parole REST accepte également speed (0,5–2) et volume_db (0–12 dB, défaut +12) ; MCP expose uniquement le texte pour la parole. La musique est composée sous forme de notes MIDI structurées, rendue localement par FluidSynth et FFmpeg. Une chorégraphie musicale facultative est exprimée en temps musicaux (beats). Express accepte un accompagnement intro, background ou outro et une chronologie en secondes ou relative à la musique, jamais les deux. Le gain musical explicite (0,05–1,0, défaut 1,0) est identique pour tous les placements. Le fond commence avec la parole, joue une seule fois sans boucle et le mixage conserve la durée de la piste la plus longue. Les notes utilisent note, beat, duration et velocity (80 par défaut), la grille de 1/480 de temps et les noms General MIDI ; les chevauchements de notes de même hauteur sur une piste sont refusés. Les détails et limites figurent dans les sections Musicality et Reliability.
+La parole REST accepte également speed (0,5–2) et volume_db (0–12 dB, défaut +12) ; MCP expose uniquement le texte pour la parole. La musique est composée sous forme de notes MIDI structurées, rendue localement par FluidSynth et FFmpeg. Une chorégraphie musicale facultative est exprimée en temps musicaux (beats). Express accepte un accompagnement intro, background ou outro et une chronologie en secondes ou relative à la musique, jamais les deux. Le gain musical explicite (0,05–1,0, défaut 1,0) est identique pour tous les placements. Le fond commence avec la parole, joue une seule fois sans boucle et le mixage conserve la durée de la piste la plus longue. Les notes utilisent note, beat, duration et velocity (80 par défaut), la grille de 1/480 de temps et les noms General MIDI ; les chevauchements de notes de même hauteur sur une piste sont refusés. Les détails et limites figurent dans les sections Synthèse musicale et mixage et Expression native synchronisée vérifiée.
 
 ## 9. Limites de validation
 
@@ -381,17 +381,13 @@ Les modèles raisonnent. MCP expose les capacités. Les API gouvernent et orches
 
 Voir également [STARTUP_FR.md](STARTUP_FR.md) pour l'exploitation.
 
-## Extension v0.7.0 — Musicality
+## Synthèse musicale et mixage
 
-Recette historique : les décomptes de tests et paramètres d'époque ne constituent pas les valeurs attendues de la v0.9.0.
-
-Le module music.py encode exclusivement des compositions structurées en MIDI format 1 (128 programmes GM, 1–8 pistes, 1024 notes au total, 40–240 BPM, 60 secondes nominales). Pas de catalogue ni de téléchargement musical. music_renderer.py rend localement via FluidSynth et une SoundFont, puis FFmpeg (MP3 mono 44,1 kHz, 64 kbit/s) et FFprobe. Les fichiers intermédiaires sont temporaires. Le mixage intro/background/outro conserve un seul MP3 ; en v0.8.x, background joue une fois à 25 % du gain demandé, sans boucle (atténuation implicite supprimée au jalon 9.7). Verrou, jetons et autorisation restent communs ; le chemin natif renvoie les résultats d'exécution décrits en section 3.
+Le module music.py encode exclusivement des compositions structurées en MIDI format 1 (128 programmes GM, 1–8 pistes, 1024 notes au total, 40–240 BPM, 60 secondes nominales). Pas de catalogue ni de téléchargement musical. music_renderer.py rend localement via FluidSynth et une SoundFont, puis FFmpeg (MP3 mono 44,1 kHz, 64 kbit/s) et FFprobe. Les fichiers intermédiaires sont temporaires. Le mixage intro/background/outro conserve un seul MP3 ; background joue une fois au gain explicite demandé, sans boucle ni atténuation implicite. Verrou, jetons et autorisation restent communs ; le chemin natif renvoie les résultats d'exécution décrits en section 3.
 
 POST /v1/music accepte tempo, tracks et musical_animation facultative. POST /v1/express accepte text, animation facultative en secondes, music facultatif (tempo, tracks, placement, volume) et musical_animation facultative en beats ; au moins animation ou music est requis. Les deux timelines sont mutuellement exclusives. Les beats sont relatifs au début de la musique, arrondis au dixième de seconde ; en outro le décalage de la parole est mesuré. Les limites des oreilles et la fenêtre active de 58 secondes restent applicables. Synchronisation nominale, pas de garantie de précision physique. MCP expose enki_play_music(composition, musical_animation) et enrichit enki_express. La SoundFont reste locale et non versionnée. Aucun nouveau service permanent ni changement OAuth.
 
-## Extension v0.8.0 — Presence
-
-Recette historique : les décomptes de tests et paramètres d'époque ne constituent pas les valeurs attendues de la v0.9.0.
+## État et supervision
 
 - GET /v1/live : réponse locale sans I/O externe, utilisée par le superviseur au démarrage.
 - GET /v1/health : santé agrégée, HTTP 200 même si degraded ; Gateway, Enki, parole et musique.
@@ -400,37 +396,35 @@ Recette historique : les décomptes de tests et paramètres d'époque ne constit
 - À l'origine, état primaire via GET /api/state de NabBlockly. En v0.9.0 de référence, l'état primaire vient de l'adaptateur natif ; GET /system-info/ de NabWeb est toujours interrogé sans cache pour le corroborer. Désaccord ou source inaccessible : unknown. Seuls les diagnostics HTML peuvent utiliser le cache court.
 - Avant génération et avant soumission audio, ou avant animation silencieuse, vérification fraîche sous verrou : idle requis. HTTP 409 pour état connu non idle, 503 si inconnu/inaccessible/désactivé, 429 si occupé. Pas de réveil automatique, pas de retry automatique ni d'atomicité entre lecture et commande. Les appels directs aux interfaces PyNab hors Gateway ne bénéficient pas de sa gouvernance ; le pare-feu réduit ces accès.
 - Nabclockd conserve son autonomie. Dérogation manuelle réservée à l'administration locale ; aucun endpoint sleep/wakeup ; en v0.9.0 la clé SSH applicative est limitée au Native Adapter. Les horaires par jour basculent à 03h00 dans la version installée.
-- Musicality : les longues queues de résonance sont tronquées avec fondu d'une seconde si nécessaire, budget nominal +10 s et plafond MP3 70 s (marge de trame au plafond absolu). Pas de suppression du silence. Le rendu intermédiaire reste limité par le timeout FluidSynth.
-- Validation utilisateur le 5 décembre 2026 : 92 tests unitaires, 128/128 instruments sur une composition de référence et validation auditive des fondus ; pas une preuve de toutes les compositions possibles.
+- Musique : les longues queues de résonance sont tronquées avec fondu d'une seconde si nécessaire, budget nominal +10 s et plafond MP3 70 s (marge de trame au plafond absolu). Pas de suppression du silence. Le rendu intermédiaire reste limité par le timeout FluidSynth.
+- Validation sur l'installation de référence le 5 décembre 2026 : rendu de 128/128 instruments sur une composition de référence et validation auditive des fondus ; pas une preuve de toutes les compositions possibles.
 - NabBlockly expose state, mode et command, pas info. Les notifications natives sont conservées en mémoire Nabd et affichées au repos uniquement ; port natif 10543 maintenu local. NabBlockly tourne en root et son HTTP LAN n'est pas authentifié : dette de sécurité préexistante.
 
-## Extension v0.8.1 — Family Access
-
-Recette historique : les décomptes de tests et paramètres d'époque ne constituent pas les valeurs attendues de la v0.9.0.
+## Identités autorisées et sessions OAuth
 
 - ENKI_ALLOWED_SUBS : UUID Keycloak séparés par des virgules ; ENKI_ALLOWED_SUB reste accepté en mode historique. Configurer un seul paramètre non vide. Liste invalide ou ambiguë : refus de démarrage. auth_config.py mutualise la validation du superviseur et du serveur MCP.
 - Chaque JWT doit toujours satisfaire signature RS256, issuer, audience, client, expiration, type Bearer, UUID autorisé et rôle enki:speak. Le sujet retourné est celui du JWT validé. Aucun élargissement des capacités physiques ou des routes publiques.
 - Keycloak : offline session idle 90 jours, max limited activé, max 365 jours, access token 5 minutes, rotation avec réutilisation maximale 0. offline_access configuré en scope Default du client enki-chatgpt ; vérifier les sessions offline. Persistance du compte existant confirmée par l'utilisateur, pas de garantie annuelle côté client.
 - Pour révoquer : désactiver le compte ou retirer le rôle et révoquer ses sessions offline dans Keycloak ; un JWT déjà émis peut rester valide jusqu'à expiration. Retirer également son UUID de la liste et redémarrer pour refuser les nouvelles invocations sans attendre cette expiration. Ne pas interrompre une commande déjà soumise en supposant qu'une révocation l'annule.
-- Validation utilisateur : 94 tests unitaires, démarrage public avec plusieurs UUID et persistance OAuth du compte existant. Tests JWT simulés pour deux identités et refus d'un tiers ou d'un rôle absent. La recette réelle d'une seconde identité et sa révocation n'ont pas été démontrées à ce jalon.
+- Démarrage public avec plusieurs UUID et persistance OAuth du compte existant confirmés. Tests JWT simulés pour deux identités et refus d'un tiers ou d'un rôle absent. La recette réelle d'une seconde identité et sa révocation n'ont pas été démontrées dans cette recette.
 
-## Reliability — jalon 9.6
+## Transport audio natif vérifié
 
 L'adaptateur natif restreint (`native/native_adapter.py`) s'exécute sur le lapin via une identité SSH dédiée ; `gateway/native_transport.py` l'invoque avec vérification stricte de la clé hôte, sans agent ni forwarding. Cet accès est distinct du SSH d'administration. Aucune modification de PyNab n'est nécessaire.
 
-Pour l'audio sans chorégraphie, `ENKI_NATIVE_VERIFIED_AUDIO=on` exige les modes audio natif et état natif. La Gateway mesure la durée, calcule la taille et le SHA-256, puis transmet un jeton restreint à l'adaptateur. Celui-ci vérifie l'état idle avant téléchargement, impose l'origine HTTP configurée, interdit les redirections, limite le fichier à 2 Mio, contrôle taille et empreinte, puis vérifie à nouveau l'état avant lecture locale. Le répertoire RAM privé `/dev/shm/enki-audio` est en 0700, les fichiers en 0600. Un verrou commun couvre téléchargement et lecture. Une commande vérifiée achevée exige la preuve explicite d'intégrité de l'adaptateur ; les résultats incertains entraînent une conservation temporaire, sans nouvelle tentative ni repli automatique vers le streaming. Au jalon 9.6, l'audio avec chorégraphie conservait le chemin historique.
+Pour l'audio sans chorégraphie, `ENKI_NATIVE_VERIFIED_AUDIO=on` exige les modes audio natif et état natif. La Gateway mesure la durée, calcule la taille et le SHA-256, puis transmet un jeton restreint à l'adaptateur. Celui-ci vérifie l'état idle avant téléchargement, impose l'origine HTTP configurée, interdit les redirections, limite le fichier à 2 Mio, contrôle taille et empreinte, puis vérifie à nouveau l'état avant lecture locale. Le répertoire RAM privé `/dev/shm/enki-audio` est en 0700, les fichiers en 0600. Un verrou commun couvre téléchargement et lecture. Une commande vérifiée achevée exige la preuve explicite d'intégrité de l'adaptateur ; les résultats incertains entraînent une conservation temporaire, sans nouvelle tentative ni repli automatique vers le streaming.
 
-Recette du 5 décembre 2026 : 217 tests unitaires (153 Gateway/MCP, 64 natifs), rejet d'une requête invalide sur le matériel, phrase courte et poème intégral de Rimbaud entendus par l'utilisateur, statut MCP completed avec preuve d'intégrité, répertoire RAM vide après lecture. L'achèvement natif ne constitue pas une confirmation acoustique indépendante. Limites : purge des fichiers anciens après 600 secondes déclenchée par une nouvelle requête vérifiée, non périodique ; durée déclarée non mesurée indépendamment par le lapin.
+Recette sur matériel le 5 décembre 2026 : requête invalide rejetée, parole courte et longue entendues, achèvement MCP avec preuve d'intégrité et répertoire RAM vide après lecture. Limites : purge du stockage RAM après 600 secondes déclenchée par une requête ultérieure, non périodique ; durée audio déclarée non mesurée indépendamment par l'adaptateur ; pas de confirmation acoustique indépendante.
 
-## Reliability — jalon 9.7
+## Expression native synchronisée vérifiée
 
 `ENKI_NATIVE_VERIFIED_EXPRESSION=on` exige l'audio vérifié et l'animation native. La Gateway transmet taille, SHA-256 et durée mesurée du MP3 final, événements d'animation structurés et durée active via l'opération SSH restreinte `verified_expression`. L'adaptateur valide et encode indépendamment la chorégraphie, rejette une durée audio inférieure à la timeline avec stabilisation des oreilles, télécharge dans le répertoire RAM privé et vérifie l'empreinte, puis soumet un seul élément de séquence native associant audio local et MTL généré localement. Pas de MTL brut ni de chemin fourni par l'appelant. Verrou, contrôles idle, transfert borné, nettoyage et conservation en cas d'incertitude sont mutualisés avec l'audio vérifié. Aucun repli sur rejet ou incertitude. Si l'option est désactivée, l'audio chorégraphié conserve le transport historique.
 
-La Gateway conserve la marge de padding et la synchronisation musicale, dont le décalage selon la durée mesurée de parole pour l'outro. Le mixage utilise le gain musical explicite (0,05–1) pour tous les placements ; le fond musical joue une fois. Le multiplicateur historique de 0,25 a été supprimé après échec auditif aux gains effectifs 0,0875 et 0,25, puis réussite à 1. Le limiteur final est conservé. Le gain ne représente ni le volume perçu ni une normalisation relative des pistes.
+La Gateway conserve la marge de padding et la synchronisation musicale, dont le décalage selon la durée mesurée de parole pour l'outro. Le mixage utilise le gain musical explicite (0,05–1) pour tous les placements ; le fond musical joue une fois. Aucune atténuation implicite du fond musical. Le limiteur final est conservé. Le gain ne représente ni le volume perçu ni une normalisation relative des pistes.
 
-Recette des 5–6 décembre 2026 : 71 tests adaptateur natif, SHA-256 du déploiement concordant, deux requêtes d'expression invalides rejetées puis interrogation idle réussie ; 159 tests Gateway/MCP réussis à nouveau après correction du gain. L'utilisateur a confirmé parole, musique instrumentale, mixage en fond et outro relatif à la musique avec chorégraphies ; achèvement vérifié pour chaque scénario accepté. Répertoire RAM vide après la dernière expression. Le test supplémentaire de non-régression du gain explicite a ensuite réussi. Les limites du jalon 9.6 demeurent (pas de confirmation acoustique indépendante ni de mesure de durée par l'adaptateur, purge sur requête ultérieure).
+Recette sur matériel les 5–6 décembre 2026 : empreinte de l'adaptateur concordante, expressions invalides rejetées, parole, musique instrumentale, fond musical et outro synchronisé confirmés. Achèvement natif vérifié et répertoire RAM vide. Les limites du transport audio vérifié restent applicables.
 
-## Recette de sécurité — 6 décembre 2026 (jalon 9.10.1)
+## Recette de sécurité — 6 décembre 2026
 
 La configuration de référence active les sept options natives dans `gateway/.env.example`. Les chemins historiques restent configurables explicitement, jamais comme repli automatique. PyNab reste autonome et inchangé.
 
@@ -444,4 +438,4 @@ La configuration de référence active les sept options natives dans `gateway/.e
 
 ## Recette finale v0.9.0
 
-6 décembre 2026 : revue ciblée de résilience et d'exploitation, contrôle de santé HTTP 200, correction du contrôle des dépendances et test de non-régression associé. 170 tests Gateway/MCP et 71 tests Native Adapter réussis (241 au total). Les recettes physiques précédentes restent applicables. Tous les scénarios de panne n'ont pas été reproduits sur le matériel.
+Le 6 décembre 2026, 254 tests automatisés (170 Gateway/MCP, 71 Native Adapter, 13 configuration/DNS) ont réussi sur macOS et Ubuntu. Démarrage public sans surveillance DNS, accès MCP distant, recette physique, nettoyage RAM et contrôles HTTPS ciblés confirmés. Voir STARTUP_FR.md pour les preuves et limites.

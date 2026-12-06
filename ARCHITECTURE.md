@@ -2,7 +2,7 @@
 
 [English](ARCHITECTURE.md) | [Français](ARCHITECTURE_FR.md)
 
-Reference: v0.9.0 — Reliability, final acceptance on December 6, 2026 (241 automated tests passed on the reference installation). The generic distribution subsequently passed 254 automated tests (including 13 configuration/DNS tests); end-to-end acceptance of its deployment remains outstanding. The following sections describe the distribution code; dated acceptance sections preserve historical evidence.
+Reference: v0.9.0, qualified on December 6, 2026 on the reference infrastructure. 254 automated tests passed on macOS and Ubuntu; public-mode startup, remote MCP access and physical playback confirmed. See the operations guide for detailed acceptance evidence and limitations.
 
 ## 1. Overall architecture
 
@@ -358,7 +358,7 @@ Express validates the timeline before synthesis, measures the MP3, calculates it
 
 The speech engine and hardware interfaces can be replaced behind the API contracts, subject to adaptations. Consumers do not need to know about FFmpeg, IP addresses or PyNab internals.
 
-REST speech also accepts speed (0.5–2) and volume_db (0–12 dB, default +12); MCP speech exposes text only. Music is composed as structured MIDI notes and rendered locally by FluidSynth and FFmpeg. Optional musical choreography is expressed in beats. Express supports intro, background or outro accompaniment and a seconds-based or music-relative timeline, never both. Explicit music gain (0.05–1.0, default 1.0) applies equally to all placements. Background starts with speech, plays once without looping, and the mix retains the longer of the two tracks. Notes use note, beat, duration and velocity (default 80), the 1/480-beat grid and General MIDI instrument names; overlapping identical pitches on one track are rejected. See Musicality and Reliability for details and limits.
+REST speech also accepts speed (0.5–2) and volume_db (0–12 dB, default +12); MCP speech exposes text only. Music is composed as structured MIDI notes and rendered locally by FluidSynth and FFmpeg. Optional musical choreography is expressed in beats. Express supports intro, background or outro accompaniment and a seconds-based or music-relative timeline, never both. Explicit music gain (0.05–1.0, default 1.0) applies equally to all placements. Background starts with speech, plays once without looping, and the mix retains the longer of the two tracks. Notes use note, beat, duration and velocity (default 80), the 1/480-beat grid and General MIDI instrument names; overlapping identical pitches on one track are rejected. See Music rendering and mixing and Verified synchronized native expression for details and limits.
 
 ## 9. Validation limitations
 
@@ -381,17 +381,13 @@ Models reason. MCP exposes capabilities. APIs govern and orchestrate. Systems ex
 
 See also [STARTUP.md](STARTUP.md) for operations.
 
-## Extension v0.7.0 — Musicality
+## Music rendering and mixing
 
-Historical acceptance: test counts and configuration at that milestone are not the v0.9.0 acceptance targets.
-
-The music.py module exclusively encodes structured compositions as format 1 MIDI (128 GM programs, 1–8 tracks, 1,024 total notes, 40–240 BPM, 60 nominal seconds). No music catalog or downloads. music_renderer.py renders locally using FluidSynth and a SoundFont, then FFmpeg (mono 44.1 kHz, 64 kbit/s MP3) and FFprobe. Intermediate files are temporary. Intro/background/outro mixing produces a single MP3; in v0.8.x, background plays once at 25% of the requested gain, without looping (implicit attenuation removed at milestone 9.7). Lock, tokens and authorization remain shared; the native path returns execution outcomes described in section 3.
+The music.py module exclusively encodes structured compositions as format 1 MIDI (128 GM programs, 1–8 tracks, 1,024 total notes, 40–240 BPM, 60 nominal seconds). No music catalog or downloads. music_renderer.py renders locally using FluidSynth and a SoundFont, then FFmpeg (mono 44.1 kHz, 64 kbit/s MP3) and FFprobe. Intermediate files are temporary. Intro/background/outro mixing produces a single MP3; background plays once at the explicit requested gain, without looping or implicit attenuation. Lock, tokens and authorization remain shared; the native path returns execution outcomes described in section 3.
 
 POST /v1/music accepts tempo, tracks and optional musical_animation. POST /v1/express accepts text, optional animation in seconds, optional music (tempo, tracks, placement, volume) and optional musical_animation in beats; at least animation or music is required. The two timelines are mutually exclusive. Beats are relative to the start of music, rounded to one tenth of a second; for outro the speech offset is measured. Ear limits and the 58-second active event window remain in effect. Nominal synchronization, no guarantee of physical precision. MCP exposes enki_play_music(composition, musical_animation) and extends enki_express. The SoundFont remains local and unversioned. No new permanent service or OAuth changes.
 
-## Extension v0.8.0 — Presence
-
-Historical acceptance: test counts and configuration at that milestone are not the v0.9.0 acceptance targets.
+## State and supervision
 
 - GET /v1/live: local response without external I/O, used by the supervisor at startup.
 - GET /v1/health: aggregate health, HTTP 200 even when degraded; Gateway, Enki, speech and music.
@@ -400,37 +396,35 @@ Historical acceptance: test counts and configuration at that milestone are not t
 - Originally, primary state was obtained through NabBlockly GET /api/state. In the v0.9.0 reference configuration it comes from the native adapter; uncached NabWeb GET /system-info/ still corroborates it. Disagreement or unavailable source: unknown. Only HTML diagnostics may use the short cache.
 - Fresh check under lock before generation and audio submission, or before silent animation: idle required. HTTP 409 for known non-idle state, 503 for unknown/unreachable/disabled, 429 when busy. No automatic wake-up, no automatic retry and no atomicity between state read and command. Direct calls to PyNab outside the Gateway bypass its governance; the firewall reduces this access.
 - Nabclockd remains autonomous. Manual override is restricted to local administration; no sleep/wakeup endpoint; in v0.9.0 the application SSH key is restricted to the Native Adapter. Daily schedules switch at 03:00 in the installed version.
-- Musicality: long resonance tails are truncated with a one-second fade if necessary, nominal budget +10 s and 70 s MP3 cap (frame margin at the absolute cap). No silence removal. Intermediate rendering remains bounded by the FluidSynth timeout.
-- User validation on December 5, 2026: 92 unit tests, 128/128 instruments on a reference composition and audible fade validation; not proof of all possible compositions.
+- Music: long resonance tails are truncated with a one-second fade if necessary, nominal budget +10 s and 70 s MP3 cap (frame margin at the absolute cap). No silence removal. Intermediate rendering remains bounded by the FluidSynth timeout.
+- Reference acceptance on December 5, 2026: 128/128 instruments rendered on a reference composition and audible fade validated; not proof of all possible compositions.
 - NabBlockly exposes state, mode and command, not info. Native notifications are stored in Nabd memory and displayed only at idle; native port 10543 remains local. NabBlockly runs as root and its LAN HTTP is unauthenticated: pre-existing security debt.
 
-## Extension v0.8.1 — Family Access
-
-Historical acceptance: test counts and configuration at that milestone are not the v0.9.0 acceptance targets.
+## Authorized identities and OAuth sessions
 
 - ENKI_ALLOWED_SUBS: comma-separated Keycloak UUIDs; ENKI_ALLOWED_SUB remains supported in legacy mode. Configure exactly one nonempty parameter. Invalid or ambiguous list: startup refused. auth_config.py shares validation between supervisor and MCP server.
 - Each JWT must still satisfy RS256 signature, issuer, audience, client, expiry, Bearer type, authorized UUID and enki:speak role. The returned subject is that of the validated JWT. No expansion of physical capabilities or public routes.
 - Keycloak: offline session idle 90 days, max limited enabled, max 365 days, access token 5 minutes, rotation with maximum reuse 0. offline_access configured as Default scope on enki-chatgpt; verify offline sessions. Existing account persistence confirmed by the user, no one-year guarantee on the client side.
 - To revoke: disable the account or remove the role and revoke its offline sessions in Keycloak; an already issued JWT may remain valid until expiry. Also remove its UUID from the allowlist and restart to refuse new invocations without waiting for expiry. Do not assume revocation interrupts an already submitted command.
-- User validation: 94 unit tests, public startup with multiple UUIDs and OAuth persistence for the existing account. Mocked JWT tests cover two identities and rejection of an outsider or missing role. Actual second-identity acceptance and revocation were not demonstrated at this milestone.
+- Public startup with multiple UUIDs and OAuth persistence for the existing account confirmed. Mocked JWT tests cover two identities and rejection of an outsider or missing role. Actual second-identity acceptance and revocation were not demonstrated in this acceptance.
 
-## Reliability — milestone 9.6
+## Verified native audio transport
 
 The restricted native adapter (`native/native_adapter.py`) runs on the rabbit through a dedicated SSH identity; `gateway/native_transport.py` invokes it with strict host-key checking, no agent or forwarding. This is distinct from administrator SSH. No PyNab modification is required.
 
-For audio without choreography, `ENKI_NATIVE_VERIFIED_AUDIO=on` requires native audio and native state. The Gateway measures duration, computes size and SHA-256, and passes a restricted token to the adapter. The adapter checks idle state before downloading, enforces the configured HTTP origin, disallows redirects, bounds the file to 2 MiB, checks size and digest, then rechecks state before local playback. The private RAM spool `/dev/shm/enki-audio` has mode 0700 and files 0600. A common lock covers download and playback. Completed verified commands require explicit adapter integrity evidence; uncertain outcomes are retained temporarily and never retried or routed to streaming automatically. At milestone 9.6, audio with choreography remained on the historical path.
+For audio without choreography, `ENKI_NATIVE_VERIFIED_AUDIO=on` requires native audio and native state. The Gateway measures duration, computes size and SHA-256, and passes a restricted token to the adapter. The adapter checks idle state before downloading, enforces the configured HTTP origin, disallows redirects, bounds the file to 2 MiB, checks size and digest, then rechecks state before local playback. The private RAM spool `/dev/shm/enki-audio` has mode 0700 and files 0600. A common lock covers download and playback. Completed verified commands require explicit adapter integrity evidence; uncertain outcomes are retained temporarily and never retried or routed to streaming automatically.
 
-Acceptance on December 5, 2026: 217 unit tests (153 Gateway/MCP, 64 native), negative request rejected on hardware, short speech and full Rimbaud poem heard by the user, MCP completed with integrity evidence, RAM spool empty afterward. Native completion is not independent acoustic confirmation. Remaining limitations: stale spool cleanup after 600 seconds is triggered by subsequent verified requests, not periodic; the rabbit does not independently measure declared audio duration.
+Physical acceptance on December 5, 2026: invalid request rejected, short and long speech heard, MCP completion with integrity evidence, RAM spool empty afterward. Limits: stale spool cleanup after 600 seconds is triggered by later verified requests, not periodic; the adapter does not independently measure declared audio duration; native completion is not independent acoustic confirmation.
 
-## Reliability — milestone 9.7
+## Verified synchronized native expression
 
 `ENKI_NATIVE_VERIFIED_EXPRESSION=on` requires verified audio and native animation. The Gateway sends the final MP3 size, SHA-256, measured playback duration, structured animation events and active animation duration through the restricted `verified_expression` SSH operation. The adapter independently validates and encodes the animation, rejects audio duration shorter than the timeline including the ear settling tail, downloads into the private RAM spool and verifies the digest, then submits a single native sequence item containing local audio and locally generated MTL. No raw MTL or caller-supplied path. Existing lock, idle checks, bounded transfer, cleanup and uncertain-outcome retention are shared with verified audio. No fallback on rejection or uncertainty. When the option is off, combined audio and choreography retain the historical transport.
 
-The Gateway preserves the existing padding margin and music-relative timing, including the measured speech offset for outro. Mixing uses the explicit music gain (0.05–1) in all placements; background plays once. The historical 0.25 multiplier was removed after audible acceptance failed at effective gains 0.0875 and 0.25 and succeeded at 1.0. The final limiter remains in place. Gain is not perceived loudness or track normalization.
+The Gateway preserves the existing padding margin and music-relative timing, including the measured speech offset for outro. Mixing uses the explicit music gain (0.05–1) in all placements; background plays once. There is no implicit attenuation of background music. The final limiter remains in place. Gain is not perceived loudness or track normalization.
 
-Acceptance on December 5–6, 2026: 71 native adapter tests, matching deployed SHA-256, two invalid expression requests rejected and subsequent idle query successful; 159 Gateway/MCP tests passed again after gain correction. User confirmed speech, instrumental music, background mix and music-relative outro with choreography; verified completion returned for each accepted scenario. RAM spool empty after final expression. The explicit-gain regression test subsequently passed. Remaining limitations from 9.6 (no independent acoustic confirmation or duration measurement by adapter, request-triggered stale cleanup) remain.
+Physical acceptance on December 5–6, 2026: deployed adapter digest matched, invalid expressions rejected, speech, instrumental music, background mix and synchronized outro confirmed. Verified native completion and empty RAM spool. The limits of verified audio transport still apply.
 
-## Security acceptance — December 6, 2026 (milestone 9.10.1)
+## Security acceptance — December 6, 2026
 
 The reference configuration enables all seven native flags in `gateway/.env.example`. Legacy paths remain explicitly configurable, never an automatic fallback. PyNab remains autonomous and unmodified.
 
@@ -440,8 +434,8 @@ The reference configuration enables all seven native flags in `gateway/.env.exam
 
 **Evidence.** Static review was targeted, not exhaustive. Local permissions, listeners and effective SSH restrictions were inspected; firewall persistence and independent Pi reboot were verified. Speech, music and synchronized expression were physically confirmed after upgrading Python and rebooting the Pi. Twenty HTTP checks passed (15 denied routes 404, three discovery/JWKS routes 200, absent and invalid MCP tokens 401); a separate mobile-network check confirmed external access and denied routes. After Caddy hardening, tested responses preserved HTTP status and authentication metadata without Server or Alt-Svc. A simulated process exit produced an orphan spool that disappeared automatically while the active spool survived. The user confirmed 169 Gateway/MCP tests and 71 native adapter tests (240 cumulative), including the explicit-gain regression and nine spool tests.
 
-**Residual risks and limits.** SEC-01: residual files may remain while the Gateway is stopped or cleanup cannot proceed; legacy unmarked spools require manual inspection. SEC-02: LAN audio HTTP integrity is verified but confidentiality is not provided. SEC-03: the Pi runs an obsolete Raspbian 10 Buster / Linux 5.10.103+ / Python 3.7.3 stack; the firewall reduces exposure, not software vulnerabilities. SEC-04: PyNab's unauthenticated web interface remains available on the trusted LAN. SEC-05: Buster package repositories were unavailable or failed signature validation; no insecure APT bypass or OS upgrade was performed. Router UPnP remains enabled for household equipment. No complete WAN port scan, PyNab audit, native/Java dependency CVE audit or Git history secret scan was performed. Python dependency scans returned no known vulnerabilities for covered packages; local/unindexed packages were excluded. Native completion is not independent physical confirmation; declared duration is not independently measured by the adapter. Actual DNS address change, certificate renewal and immediate revocation were not demonstrated by this audit.
+**Residual risks and limits.** SEC-01: residual files may remain while the Gateway is stopped or cleanup cannot proceed; legacy unmarked spools require manual inspection. SEC-02: LAN audio HTTP integrity is verified but confidentiality is not provided. SEC-03: the Pi runs an obsolete Raspbian 10 Buster / Linux 5.10.103+ / Python 3.7.3 stack; the firewall reduces exposure, not software vulnerabilities. SEC-04: PyNab's unauthenticated web interface remains available on the trusted LAN. SEC-05: Buster package repositories were unavailable or failed signature validation; no insecure APT bypass or OS upgrade was performed. Router UPnP remains enabled for household equipment. No complete WAN port scan, PyNab audit or native/Java dependency CVE audit was performed. The source distribution's Git history was separately checked for secrets before publication (see CHANGELOG.md). Python dependency scans returned no known vulnerabilities for covered packages; local/unindexed packages were excluded. Native completion is not independent physical confirmation; declared duration is not independently measured by the adapter. Actual DNS address change, certificate renewal and immediate revocation were not demonstrated by this audit.
 
 ## Final v0.9.0 acceptance
 
-December 6, 2026: targeted resilience and operations review, HTTP 200 health check, dependency health check fix and associated regression test. 170 Gateway/MCP tests and 71 Native Adapter tests passed (241 total). Prior physical acceptance remains applicable. Not every failure scenario was reproduced on hardware.
+On December 6, 2026, 254 automated tests (170 Gateway/MCP, 71 Native Adapter, 13 configuration/DNS) passed on macOS and Ubuntu. Public startup without DNS monitoring, remote MCP access, physical acceptance, RAM cleanup and targeted HTTPS checks were confirmed. See STARTUP.md for evidence and limitations.

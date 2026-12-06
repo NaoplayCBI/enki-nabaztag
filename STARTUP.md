@@ -2,7 +2,7 @@
 
 [English](STARTUP.md) | [Français](STARTUP_FR.md)
 
-v0.9.0 reference as of December 6, 2026: full native configuration qualified, seven supervised processes with DNS, 241 passing tests and confirmed physical acceptance on the reference installation. The generic distribution passed 254 automated tests (including 13 new deployment tests); its public-mode startup and remote MCP physical acceptance passed on the reference infrastructure. This guide assumes working PyNab and installed external components; it is not a turnkey clean-machine installer. Earlier milestone acceptance is retained as history.
+v0.9.0, qualified on December 6, 2026: 254 automated tests passed, full native configuration, public-mode startup and remote MCP physical acceptance on the reference infrastructure. This guide assumes working PyNab and installed external components; it is not a turnkey clean-machine installer.
 
 ## Prerequisites
 
@@ -154,21 +154,17 @@ The public hostname must be an ASCII DNS name with no port, path or wildcard; OA
 
 The home router forwards only TCP 443 to port 8443 on the reserved Mac. Caddy uses TLS-ALPN-01 and renews the certificate automatically when the service and network are available. Do not open port 80 or internal ports. The supervisor checks the home network before and during public mode; this check is not a cryptographic guarantee. In an incident, disable the NAT rule and stop the supervisor. Do not let another service listen on port 8443 while the NAT rule is active.
 
-ChatGPT: public HTTPS MCP server, preregistered OAuth client enki-chatgpt, client_secret_post, exact callback https://chatgpt.com/connector_platform_oauth_redirect, originally scope openid only, additional OIDC disabled. See the Family Access section below for the subsequent offline_access configuration. Do not publish or share the plugin. Refresh tools after MCP changes. The client composes messages and submits text, original music and/or a LED/ear timeline depending on the tool; no arbitrary external files. No microphone access is added. From an external network, check MCP/OIDC metadata (200), anonymous MCP access (401), administrative and internal API routes (404). Test verbatim playback, reformulation, recipient handling and absence of unsolicited invocation. Never automatically retry an unknown result.
+ChatGPT: public HTTPS MCP server, preregistered OAuth client enki-chatgpt, client_secret_post, exact callback https://chatgpt.com/connector_platform_oauth_redirect, scope openid, additional OIDC disabled. See Authorized identities and OAuth sessions below for offline_access configuration. Do not publish or share the plugin. Refresh tools after MCP changes. The client composes messages and submits text, original music and/or a LED/ear timeline depending on the tool; no arbitrary external files. No microphone access is added. From an external network, check MCP/OIDC metadata (200), anonymous MCP access (401), administrative and internal API routes (404). Test verbatim playback, reformulation, recipient handling and absence of unsolicited invocation. Never automatically retry an unknown result.
 
 The external tests performed do not constitute an exhaustive audit. Actual certificate renewal and a DNS write following an IP change remain to be tested.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md).
 
-## Musicality prerequisites and acceptance tests (v0.7.0)
+## Music rendering prerequisites and tests
 
-Historical acceptance retained; use v0.9.0 test targets and configuration for a current installation.
+Install FluidSynth with brew install fluid-synth. Place FluidR3_GM.sf2 and its license in music/soundfonts/ at the repository root (outside Git). Check fluidsynth --version. FFmpeg and FFprobe remain required. No new service needs to be started. From gateway, run uv run --locked python -m unittest discover -s tests -v. Restart in the usual mode (bash stop.sh followed by bash start.sh --public, or --public --dns / --public --dns-apply if desired). In local Swagger, test /v1/music and then /v1/express with music (intro/background/outro) and musical_animation. Check 401 without a key, 422 for an invalid composition, ear limits and absence of speech regressions. Refresh the Enki plugin tools in ChatGPT and check discovery of seven MCP tools, then test an original composition and a remote musical expression. Do not automatically retry commands with unknown status.
 
-Install FluidSynth with brew install fluid-synth. Place FluidR3_GM.sf2 and its license in music/soundfonts/ at the repository root (outside Git). Check fluidsynth --version. FFmpeg and FFprobe remain required. No new service needs to be started. From gateway, run uv run --locked python -m unittest discover -s tests -v. Restart in the usual mode (bash stop.sh followed by bash start.sh --public, or --public --dns / --public --dns-apply if desired). In local Swagger, test /v1/music and then /v1/express with music (intro/background/outro) and musical_animation. Check 401 without a key, 422 for an invalid composition, ear limits and absence of speech regressions. Refresh the Enki plugin tools in ChatGPT and check discovery of seven tools in v0.9.0 (six at the Musicality milestone), then test an original composition and a remote musical expression. Do not automatically retry commands with unknown status.
-
-## Presence acceptance tests (v0.8.0)
-
-Historical acceptance retained; use v0.9.0 test targets and configuration for a current installation.
+## State and availability tests
 
 The supervisor uses /v1/live for Gateway startup; /v1/health checks dependencies without blocking startup when the rabbit is unavailable. Query the four endpoints separately from the Mac:
 
@@ -193,19 +189,17 @@ uv run --locked python -m unittest discover -s tests -v
 uv run --locked python ../scripts/test_music_instruments.py
 ```
 
-The second test is optional and silent, requires the local SoundFont, FluidSynth, FFmpeg and FFprobe, and returns a nonzero exit code on failure. User validation: 92/92 unit tests and 128/128 instruments on December 5, 2026. Also check supervisor status and rejection of physical commands during sleep.
+The second test is optional and silent, requires the local SoundFont, FluidSynth, FFmpeg and FFprobe, and returns a nonzero exit code on failure. User validation: 92/128/128 instruments on December 5, 2026. Also check supervisor status and rejection of physical commands during sleep.
 
-## Family Access acceptance tests (v0.8.1)
-
-Historical acceptance retained; use v0.9.0 test targets and configuration for a current installation.
+## Authorized identities and OAuth sessions
 
 In the enki realm, set Offline Session Idle to 90 days, enable Offline Session Max Limited and set Offline Session Max to 365 days. Keep Access Token Lifespan at five minutes, Revoke Refresh Token enabled and Refresh Token Max Reuse at 0. In the enki-chatgpt client, set offline_access to Default and check effective user roles (offline_access and enki:speak). Do not modify the master realm. Check the offline session after reconnecting.
 
-Create family accounts without administrative roles. Obtain their UUIDs from Users > Details. In gateway/.env, replace ENKI_ALLOWED_SUB with ENKI_ALLOWED_SUBS (comma-separated list, no angle brackets). Keep UUIDs and secrets outside Git. Restart with bash stop.sh followed by bash start.sh --public. From gateway, run uv run --locked python -m unittest discover -s tests -v (94 tests passed at the historical milestone; 170 in v0.9.0).
+Create family accounts without administrative roles. Obtain their UUIDs from Users > Details. In gateway/.env, replace ENKI_ALLOWED_SUB with ENKI_ALLOWED_SUBS (comma-separated list, no angle brackets). Keep UUIDs and secrets outside Git. Restart with bash stop.sh followed by bash start.sh --public. From gateway, run uv run --locked python -m unittest discover -s tests -v (170 Gateway/MCP tests).
 
 Revocation: remove the role and revoke only the affected user's sessions in Keycloak. To block new invocations without waiting for JWT expiry, also remove the UUID from .env and restart. Keep at least one authorized identity. Test the primary account and the second account independently; do not confuse automatic SSO with authentication of a second identity. Use a separate browser session if needed.
 
-Acceptance status: 94 tests and public startup confirmed by the user, renewal and restart validated for the existing account. A second identity and real-world revocation were not validated at this milestone.
+Acceptance: public startup, renewal and restart validated for the existing account; actual second-identity acceptance and real-world revocation were not demonstrated in this test.
 
 ## Native Adapter — initial installation and removal
 
@@ -234,7 +228,7 @@ Match User enki-adapter
 ```
 
 5. Substitute MAC_LAN_IP and PUBLIC_KEY. Validate `sudo sshd -t` and inspect `sudo sshd -T -C user=enki-adapter,host=nabaztag,addr=MAC_LAN_IP` (substitute address). Reload SSH (`sudo systemctl reload ssh` on Buster) only after successful syntax validation, retain the administrator session and test a second admin connection. Verify the adapter grants neither shell nor forwarding.
-6. Create the RAM spool and tmpfiles using the 9.6 procedure below. Replace PI_LAN_IP with the reserved Pi address. From the Mac test state only:
+6. Create the RAM spool and tmpfiles using the verified audio deployment procedure above below. Replace PI_LAN_IP with the reserved Pi address. From the Mac test state only:
 
 ```bash
 printf '%s\n' '{"operation":"state"}' | ssh -F /dev/null -T \
@@ -249,7 +243,7 @@ printf '%s\n' '{"operation":"state"}' | ssh -F /dev/null -T \
 
 **Removal:** stop Gateway and wait for any native command to finish. Revoke the dedicated authorized key, remove only the added Match block after backup, validate sshd -t and reload while retaining administrator access. Remove adapter files and tmpfiles rule only after inspecting RAM files and confirming no process uses them; remove the dedicated user/group if unused elsewhere. Remove the local dedicated key and its configuration references after backup if needed. Keep the protective firewall unless explicitly restoring it. Do not remove or modify PyNab. Legacy transport requires deliberate flag reconfiguration and separate acceptance.
 
-## Reliability — verified audio acceptance
+## Verified audio acceptance
 
 For an already provisioned restricted adapter, create its RAM spool on the rabbit as administrator:
 
@@ -269,11 +263,11 @@ In gateway/.env set ENKI_NATIVE_STATE, ENKI_NATIVE_AUDIO and ENKI_NATIVE_VERIFIE
 bash status.sh
 ```
 
-In v0.9.0: 170 + 71 tests; at milestone 9.6: 153 + 64. Through the restricted SSH identity, submit an invalid verified_audio request (invalid token/digest): expect rejected/invalid_request; state must remain queryable. When awake and idle, test short and long speech through MCP; expect completed with “Audio integrity verified on Enki and native processing completed; not independent physical confirmation.” Confirm audible playback manually. As administrator check `sudo ls -la /dev/shm/enki-audio` after completion; expect no residual audio. Never automatically retry unknown. Combined choreography is not covered by this acceptance. These checks passed on December 5, 2026.
+Expected: 170 Gateway/MCP and 71 native adapter tests. Through the restricted SSH identity, submit an invalid verified_audio request (invalid token/digest): expect rejected/invalid_request; state must remain queryable. When awake and idle, test short and long speech through MCP; expect completed with “Audio integrity verified on Enki and native processing completed; not independent physical confirmation.” Confirm audible playback manually. As administrator check `sudo ls -la /dev/shm/enki-audio` after completion; expect no residual audio. Never automatically retry unknown. Combined choreography is not covered by this acceptance. These checks passed on December 5, 2026.
 
-## Reliability — verified expression acceptance (milestone 9.7)
+## Verified expression acceptance
 
-Deploy the adapter supporting verified_expression using the 9.6 procedure, then verify its SHA-256 and run the native tests (71 at this milestone). With the Gateway stopped, verify that a structured expression with an insufficient declared audio duration or a raw animation opcode is rejected, and that state remains queryable. Enable ENKI_NATIVE_VERIFIED_EXPRESSION=on in gateway/.env along with ENKI_NATIVE_VERIFIED_AUDIO=on and ENKI_NATIVE_ANIMATION=on and their existing native prerequisites. Restart normally. Run the Gateway suite (170 expected in v0.9.0; 160 passed at milestone 9.7 including the explicit-gain regression test).
+Deploy the adapter supporting verified_expression using the verified audio deployment procedure above, then verify its SHA-256 and run the native tests (71 expected). With the Gateway stopped, verify that a structured expression with an insufficient declared audio duration or a raw animation opcode is rejected, and that state remains queryable. Enable ENKI_NATIVE_VERIFIED_EXPRESSION=on in gateway/.env along with ENKI_NATIVE_VERIFIED_AUDIO=on and ENKI_NATIVE_ANIMATION=on and their existing native prerequisites. Restart normally. Run the Gateway suite (170 expected, including the explicit-gain regression test).
 
 Through MCP test spoken expression with LEDs/ears, instrumental music with musical_animation, background music with speech, and outro with music-relative animation. Require explicit verified completion and confirm audible/visible behavior separately. Music volume is the requested amplitude gain in every placement (0.05–1), with no extra background reduction. Refresh MCP tool discovery after updating the server description. Check the RAM spool is empty after completion. The physical checks passed December 5–6, 2026. The extra gain regression test and refreshed tool discovery were subsequently confirmed. No PyNab change or new service is required.
 
@@ -399,11 +393,11 @@ sudo /etc/enki-firewall/rollback.sh
 
 On the Mac, inspect only directory metadata: `find "${TMPDIR:-/tmp}" -maxdepth 1 -type d -name 'enki-private-*' -exec ls -lad {} \;`. An active directory has mode 0700 and .owner.lock mode 0600. After a normal stop it disappears. An orphan created by the marked-spool protocol is eligible after all entries are at least 900 seconds old and is checked every 60 seconds while the Gateway runs. Inspect old unmarked directories only with all relevant Gateway instances stopped; use rmdir for empty directories, never a broad recursive delete. Do not replay old commands. Pi RAM cleanup is request-triggered, not periodic.
 
-Run the Gateway and native suites (170 and 71 in v0.9.0; 169 and 71 at the security audit milestone). Check public metadata returns 200, admin/internal routes 404, anonymous and invalid-bearer POST /mcp 401 with WWW-Authenticate. Check Server and Alt-Svc are absent on tested public responses. Use the actual public hostname and a separate mobile network for external checks. Confirm playback manually only with Enki awake and idle; an asleep rejection is expected. See architecture for residual risks.
+Run the Gateway and native suites (170 and 71 tests). Check public metadata returns 200, admin/internal routes 404, anonymous and invalid-bearer POST /mcp 401 with WWW-Authenticate. Check Server and Alt-Svc are absent on tested public responses. Use the actual public hostname and a separate mobile network for external checks. Confirm playback manually only with Enki awake and idle; an asleep rejection is expected. See architecture for residual risks.
 
 ## Final v0.9.0 acceptance
 
-December 6, 2026: targeted resilience and operations review, HTTP 200 health check, dependency health check fix and associated regression test. 170 Gateway/MCP tests and 71 Native Adapter tests passed (241 total). Prior physical acceptance remains applicable. Not every failure scenario was reproduced on hardware.
+On December 6, 2026, all 254 automated tests passed. Deployment checks and physical acceptance are detailed below. Not every failure scenario was reproduced on hardware.
 
 ## Generic distribution qualification
 
