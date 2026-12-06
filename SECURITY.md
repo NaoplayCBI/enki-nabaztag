@@ -4,7 +4,7 @@ Enki controls a physical device in a household. Security and privacy take priori
 
 ## Supported scope
 
-Report issues affecting the current reference version (v0.9.0 Reliability) or the current main branch. There is no guaranteed maintenance period for older versions. External projects and the operating systems retain their own maintenance policies.
+Report issues affecting the current reference version (v0.9.0) or the current main branch. There is no guaranteed maintenance period for older versions. External projects and the operating systems retain their own maintenance policies.
 
 ## Reporting vulnerabilities privately
 

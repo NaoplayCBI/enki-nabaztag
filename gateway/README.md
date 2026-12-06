@@ -8,4 +8,4 @@ The Gateway source is `gateway.py` in this directory; the MCP adapter is `mcp_se
 - From the repository root: `bash test.sh` runs all three isolated test suites using the locked Gateway environment.
 - From the repository root: `bash start.sh`, `bash status.sh`, `bash stop.sh`. Public mode is deployment-specific.
 
-La Gateway expose six capacités physiques et une consultation d'état ; le serveur MCP délègue à son API REST locale. Le Native Adapter est installé séparément sur le Raspberry Pi. Voir les guides bilingues ci-dessus pour la configuration, les limites et la recette (170 tests Gateway/MCP et 71 tests natifs au jalon v0.9.0).
+La Gateway expose six capacités physiques et une consultation d'état ; le serveur MCP délègue à son API REST locale. Le Native Adapter est installé séparément sur le Raspberry Pi. Voir les guides bilingues ci-dessus pour la configuration, les limites et la recette (254 tests, dont 170 Gateway/MCP et 71 Native Adapter).
