@@ -407,4 +407,13 @@ Exécuter les suites Gateway et native (170 et 71 tests en v0.9.0 ; 169 et 71 au
 
 ## Qualification de la distribution générique
 
+Les trois Caddyfiles ont été adaptés avec succès le 6 décembre 2026 avec des paramètres fictifs. Deux avertissements de formatage, sans erreur de syntaxe. Pour contrôler également la structure JSON de la configuration HTTPS publique, depuis la racine :
+
+```bash
+python3 scripts/check_caddy_config.py
+```
+
+Ce contrôle statique ne lance pas Caddy et ne teste ni les requêtes réelles, ni l'authentification, ni TLS. Il est distinct des 254 tests automatisés et nécessite Caddy installé.
+
+
 Les trois suites ont été exécutées séparément le 6 décembre 2026 sur macOS : 254 tests réussis. Utiliser désormais `bash test.sh` pour les reproduire sans matériel. Le script autonome a ensuite exécuté les 254 tests avec succès sur macOS ; le premier workflow GitHub Actions sous Ubuntu (commit ee1b65a) a également réussi. La qualification de bout en bout reste distincte : configurations Caddy, démarrage local/OAuth/HTTPS, métadonnées OAuth, absence de DNS Updater avec --public seul, contrôle des modes DNS facultatifs, recette physique et contrôles d'exposition. Aucun changement DNS réel n'est requis pour les tests automatisés.
