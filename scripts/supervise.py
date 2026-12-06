@@ -173,24 +173,24 @@ def cleanup():
     # Stop database only after dependent services have stopped.
     database = [(n, p) for n, p in children if n == "PostgreSQL"]
     services = [(n, p) for n, p in children if n != "PostgreSQL"]
-    for name, process in reversed(services):
+    for _name, process in reversed(services):
         try:
             os.killpg(process.pid, signal.SIGTERM)
         except ProcessLookupError:
             pass
     deadline = time.monotonic() + 10
-    for name, process in reversed(services):
+    for _name, process in reversed(services):
         try:
             process.wait(timeout=max(0, deadline - time.monotonic()))
         except subprocess.TimeoutExpired:
             pass
-    for name, process in reversed(services):
+    for _name, process in reversed(services):
         try:
             os.killpg(process.pid, signal.SIGKILL)
         except ProcessLookupError:
             pass
         process.wait()
-    for name, process in database:
+    for _name, process in database:
         if process.poll() is None:
             # SIGINT requests PostgreSQL fast shutdown (clean rollback/checkpoint).
             process.send_signal(signal.SIGINT)

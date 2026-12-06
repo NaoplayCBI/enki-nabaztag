@@ -62,7 +62,7 @@ def _vlq(value):
 def _track(events):
     data = bytearray()
     previous = 0
-    for tick, priority, event in sorted(events, key=lambda e: (e[0], e[1])):
+    for tick, _priority, event in sorted(events, key=lambda e: (e[0], e[1])):
         data.extend(_vlq(tick - previous))
         data.extend(event)
         previous = tick
