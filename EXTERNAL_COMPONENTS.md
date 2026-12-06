@@ -12,7 +12,7 @@ Installation de référence : macOS sur Apple Silicon, Enki v0.9.0, constat du 6
 - Local Git status: clean (does not establish the integrity of ignored model files or the virtual environment).
 - [License at this revision](https://github.com/remsky/Kokoro-FastAPI/blob/b59f648ba180460f7768c523d277d3c3c9c5a3a9/LICENSE): Apache-2.0.
 - Qualified runtime: Python 3.12.16; native Apple Silicon MPS, using the upstream `start-gpu_mac.sh` script.
-- The upstream lockfile does not reproduce the previously qualified installed dependency set. The installed package inventory is recorded, and a fresh source checkout and virtual environment were successfully reconstructed on the reference Mac on December 6, 2026. Real synthesis using that reconstructed environment remains to be verified. Do not silently substitute the upstream lockfile for that environment.
+- The upstream lockfile does not reproduce the previously qualified installed dependency set. The installed package inventory is recorded, and a fresh source checkout and virtual environment were successfully reconstructed on the reference Mac on December 6, 2026. Real synthesis using that reconstructed environment also passed on December 6, 2026. Do not silently substitute the upstream lockfile for that environment.
 
 For a new checkout only, from the Enki repository root, the source can be retrieved at the reference revision:
 
@@ -87,9 +87,28 @@ cd ..
 Kokoro-FastAPI/.venv/bin/python scripts/check_kokoro_synthesis.py
 ```
 
-The check verifies the reference source, interpreter, model SHA-256 values and reference voice Git blob before loading the real model on MPS. It runs the ASGI application lifespan and requests the same MP3 speech endpoint used by Enki, then decodes and checks that audio is finite, non-silent and has a plausible duration. No listener or physical command is involved. It sets Hugging Face offline mode, but this is not a network sandbox; existing user caches may be used. The optional voice-cloning tuner is disabled. The smoke check is separate from the 254 hardware-independent tests and has not yet been executed.
+The check verifies the reference source, interpreter, model SHA-256 values and reference voice Git blob before loading the real model on MPS. It runs the ASGI application lifespan and requests the same MP3 speech endpoint used by Enki, then decodes and checks that audio is finite, non-silent and has a plausible duration. No listener or physical command is involved. It sets Hugging Face offline mode, but this is not a network sandbox; existing user caches may be used. The optional voice-cloning tuner is disabled. The smoke check is separate from the 254 hardware-independent tests.
 
-Le contrôle utilise uniquement le clone indépendant. Il vérifie les empreintes, charge le vrai modèle MPS et décode une réponse MP3 de l'API en mémoire, sans ouvrir de port ni solliciter le lapin. Les caches locaux peuvent être utilisés ; le mode Hugging Face hors ligne ne constitue pas un confinement réseau. Le tuner facultatif reste désactivé. Ce contrôle, distinct des 254 tests automatisés, reste à exécuter.
+Le contrôle utilise uniquement le clone indépendant. Il vérifie les empreintes, charge le vrai modèle MPS et décode une réponse MP3 de l'API en mémoire, sans ouvrir de port ni solliciter le lapin. Les caches locaux peuvent être utilisés ; le mode Hugging Face hors ligne ne constitue pas un confinement réseau. Le tuner facultatif reste désactivé. Ce contrôle est distinct des 254 tests automatisés.
+
+### Observed synthesis result / Résultat de synthèse observé
+
+December 6, 2026, independent source checkout and virtual environment on the reference Apple Silicon Mac. The main model and configuration were downloaded from the pinned Hugging Face revision, and both SHA-256 digests and the French voice Git blob matched before model loading.
+
+| Check | Result |
+|---|---|
+| Model/configuration SHA-256 and voice Git blob | All matched |
+| Model backend | Logs show model loaded and moved to MPS, with CPU fallback for unsupported operations |
+| API response | HTTP 200, audio/mpeg |
+| MP3 size | 58,028 bytes |
+| Decoded audio duration | 3.62 seconds |
+| Sample rate | 24,000 Hz |
+| Audio check | Finite, non-silent audio |
+| Physical commands | None submitted |
+
+The pinned upstream model manager misleadingly reported cuda in its startup banner while the backend logs showed MPS and CUDA availability was false. PyTorch also emitted non-blocking warnings. The observed result is successful in-process ASGI speech generation, not independent confirmation of pronunciation or audible playback. It does not qualify the actual supervisor startup, a fresh OS, network isolation, or the complete Enki deployment.
+
+Le 6 décembre 2026, la synthèse française a réussi dans le clone indépendant : modèle et voix vérifiés, réponse HTTP 200, MP3 non silencieux de 58 028 octets, durée 3,62 s et fréquence 24 kHz. Les traces du moteur indiquent MPS avec repli CPU, malgré une mention cuda incohérente du gestionnaire et CUDA indisponible. Aucun port ouvert par le test, aucune commande physique ; pas de validation auditive indépendante. Le démarrage réel via le superviseur, une machine vierge et le déploiement Enki complet restent hors du périmètre de cette recette.
 
 ## Musical assets / Ressources musicales
 
