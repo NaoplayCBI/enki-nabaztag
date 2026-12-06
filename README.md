@@ -12,6 +12,10 @@ The aim is not to turn the rabbit into an autonomous conversational assistant. T
   <img src="assets/enki.jpg" alt="Enki, a Nabaztag with illuminated LEDs and striped ears" width="240">
 </p>
 
+<p align="center">
+  <a href="https://youtu.be/A8aGcIRuZrc">Watch Enki in action on YouTube</a>
+</p>
+
 ## Example
 
 > Tell everyone at home through Enki that I'll be back soon.

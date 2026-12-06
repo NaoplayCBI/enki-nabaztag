@@ -12,6 +12,10 @@ L'objectif n'est pas de transformer le lapin en assistant conversationnel autono
   <img src="assets/enki.jpg" alt="Enki, un Nabaztag aux oreilles rayées et aux LED allumées" width="240">
 </p>
 
+<p align="center">
+  <a href="https://youtu.be/A8aGcIRuZrc">Voir Enki en action sur YouTube</a>
+</p>
+
 ## Exemple d'utilisation
 
 > Préviens la maison via Enki que je rentre bientôt.
