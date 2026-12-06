@@ -22,12 +22,13 @@ Reference implementation accepted December 6, 2026. This independent source dist
 
 - Reference deployment: 170 Gateway/MCP and 71 Native Adapter tests passed; physical speech, music and synchronized expression confirmed separately.
 - Independent source distribution: 254 automated tests passed on macOS and Ubuntu, including 13 configuration/DNS tests.
+- Public-mode cutover on the reference infrastructure: six services, no DNS Updater, healthy dependencies, remote MCP access and verified native speech, original music and synchronized expression with user-confirmed physical playback.
 - Kokoro source and Python environment reconstructed on the reference Apple Silicon Mac, 134 distribution versions matched; pinned model/voice integrity verified and real French MP3 synthesis succeeded.
 
-See [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md) and the [operations guide](STARTUP.md) for precise evidence and limitations. Reference deployment acceptance is not evidence of qualification on a clean machine or of an independently verified generic HTTPS deployment. The obsolete historical Pi OS, unencrypted LAN audio and legacy unauthenticated web interfaces remain documented risks. No guaranteed acoustic confirmation.
+See [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md) and the [operations guide](STARTUP.md) for precise evidence and limitations. Reference deployment acceptance is not evidence of qualification on a clean machine or of comprehensive external HTTPS exposure verification. The obsolete historical Pi OS, unencrypted LAN audio and legacy unauthenticated web interfaces remain documented risks. No guaranteed acoustic confirmation.
 
 ## Français
 
 Cette distribution indépendante conserve les capacités de v0.9.0 Reliability : synthèse et musique locales, commandes physiques et consultation d'état via REST/MCP, transport natif vérifié, OAuth facultatif et autonomie de PyNab. Elle généralise la configuration de déploiement, sans reprise de l'historique Git privé.
 
-254 tests automatisés réussis, reconstruction de Kokoro sur le Mac de référence et synthèse française réelle validée. Les recettes physiques de référence, les limites et les preuves sont consignées dans [STARTUP_FR.md](STARTUP_FR.md) et [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md). Le résultat ne constitue pas une qualification sur machine vierge ni une garantie de restitution physique.
+254 tests automatisés réussis, reconstruction de Kokoro sur le Mac de référence et synthèse française réelle validée. La bascule publique sans DNS Updater et la recette physique MCP distante (parole, musique originale et expression synchronisée) ont réussi sur l'infrastructure de référence. Les recettes physiques de référence, les limites et les preuves sont consignées dans [STARTUP_FR.md](STARTUP_FR.md) et [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md). Le résultat ne constitue pas une qualification sur machine vierge ni une garantie de restitution physique.

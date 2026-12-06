@@ -43,7 +43,7 @@ Start with the architecture to understand the system, then consult the operation
 
 ## Project status — v0.9.0 Reliability distribution
 
-Independent distribution: 254 automated tests passed on December 6, 2026 (170 Gateway/MCP, 71 Native Adapter, 13 configuration/DNS). The physical acceptance results below refer to the reference installation; end-to-end acceptance of the generic deployment remains outstanding.
+Independent distribution: 254 automated tests passed on December 6, 2026 (170 Gateway/MCP, 71 Native Adapter, 13 configuration/DNS). The independent distribution also passed public-mode startup on the reference infrastructure, without the optional DNS Updater, and remote MCP speech, original music and synchronized musical expression with verified native completion and user-confirmed physical playback. The historical acceptance results below refer to the original reference installation. Clean-machine installation and final external exposure checks are distinct from these results.
 
 - Local French speech synthesis with Kokoro, FFmpeg and FFprobe; maximum 2,000 characters and 240 seconds of audio.
 - Six physical REST/MCP capabilities: speech, LEDs, ears, silent animation, synchronized expression and original music; a seventh MCP tool reads state without physical action.
