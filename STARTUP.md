@@ -10,6 +10,8 @@ Mac on the home network, Enki powered on for physical commands, reserved LAN IPv
 
 Local configuration in gateway/.env (see .env.example), REST key in gateway/.api-key. Never commit them. ENKI_ALLOWED_SUBS contains comma-separated authorized UUIDs; ENKI_ALLOWED_SUB remains supported for a single identity. Never configure both simultaneously. ENKI_HOME_GATEWAY_MAC contains the home router MAC address. For the optional DNS Updater, the Gandi token is stored in macOS Keychain (service Enki-Gandi-LiveDNS, account enki). Do not include secrets in arguments or logs that will be shared.
 
+Reference external component revisions and digests are recorded in [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md). Consult it before preparing Kokoro or the SoundFont; Kokoro's upstream lockfile is not a qualified reproduction of the reference environment.
+
 ## Prepare local configuration
 
 Copy `gateway/.env.example` to `gateway/.env` only if it does not exist. Replace ENKI_URL and AUDIO_URL with reserved private IPv4 HTTP origins for the Pi (8080) and Mac (8765); NabWeb is queried on 80 using the host of ENKI_URL. All seven native flags are on in the template, off in code by default when absent. Install the Native Adapter before startup (see its dedicated section). Create a random REST key in gateway/.api-key with mode 0600, without overwriting an existing key; protect .env with 0600 too. From gateway run `uv sync --locked --managed-python --python 3.12.16` for the qualified environment. Keep Kokoro-FastAPI and its environment separate; the external startup script must be present. Install the SoundFont described below for music. Public mode requires an explicit deployment hostname and OAuth client; Gandi is not required (see Public-mode operations).
