@@ -1,5 +1,17 @@
 # Changelog / Historique des versions
 
+## v1.0.1 — Maintenance
+
+- Remove generated Python package scaffolding and the placeholder console entry point; the documented service supervisor remains the launcher.
+- Describe the Gateway distribution and clarify why signing keys are fetched from the trusted local Keycloak independently of the public OAuth issuer.
+- Resolve unused imports, loop-variable and closure lint findings; make the intentionally unequal adjacent-interval zip explicit.
+- Add pinned Ruff checks (F and B rules) in CI, targeting Python 3.12 for Gateway/scripts and Python 3.7 for the standalone native adapter.
+- Add eight tests comparing the independent MTL encoders byte for byte, including valid LED, ear and animation outputs, durations and common rejected inputs. The automated suite contains 262 tests.
+
+The REST/MCP contracts, runtime dependency versions, native adapter and deployment configuration are unchanged. Physical acceptance evidence below is from the v1.0.0 implementation; this maintenance update is validated separately by the automated suites.
+
+**Français :** suppression de l'échafaudage Python, description du paquet, clarification de l'accès local JWKS, corrections de lint, contrôle Ruff en CI et huit nouveaux tests de parité MTL (262 tests au total). Contrats REST/MCP, dépendances d'exécution, adaptateur natif et configuration de déploiement inchangés. La recette physique ci-dessous concerne l'implémentation v1.0.0.
+
 ## v1.0.0 — Initial public release / Première version publique
 
 First public source release, with configurable deployment settings, based on the implementation qualified on the reference infrastructure on December 6, 2026. The release version update changes version identifiers, not runtime behavior. The physical and integration evidence below was collected before that update.

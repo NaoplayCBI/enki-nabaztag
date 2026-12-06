@@ -23,6 +23,17 @@ All three suites must pass; they run from an isolated temporary copy, with no pr
 
 Keep tests deterministic and hardware-independent wherever possible. Add a regression test when changing behavior. If a hardware or integration check is needed, describe precisely what was tested and what remains untested. Do not send physical commands to another person's device without permission.
 
+### Lint
+
+CI also runs Ruff 0.11.13 with the F (Pyflakes) and B (flake8-bugbear) rules. Run the same checks from the repository root without adding a runtime dependency:
+
+```bash
+uvx --from ruff==0.11.13 ruff check --target-version py312 gateway scripts
+uvx --from ruff==0.11.13 ruff check --target-version py37 native
+```
+
+The standalone native adapter must remain compatible with Python 3.7 and the standard library only. Its Ruff target is not a substitute for testing on the actual interpreter. The two independent MTL encoders are compared directly by the hardware-independent tests; keep their behavior aligned.
+
 ## Changes and review
 
 Enki uses semantic versioning for its public REST and MCP contracts: patch releases fix defects without breaking compatibility, minor releases add backward-compatible capabilities, and major releases may introduce breaking changes. Review and document any contract change before merging it.
@@ -36,7 +47,7 @@ Enki uses semantic versioning for its public REST and MCP contracts: patch relea
 
 Les corrections, rapports de bugs reproductibles et améliorations ciblées sont les bienvenus. Pour une évolution importante, discuter d'abord de son périmètre. Aucun engagement de support individuel ou d'acceptation systématique des contributions.
 
-Lire [README_FR.md](README_FR.md), [ARCHITECTURE_FR.md](ARCHITECTURE_FR.md), [STARTUP_FR.md](STARTUP_FR.md) et [SECURITY.md](SECURITY.md). Utiliser un clone indépendant et des données fictives. Les commandes ci-dessus préparent les dépendances verrouillées puis lancent les trois suites sans matériel. Ajouter des tests de non-régression et préciser les éventuelles recettes physiques réalisées. Ne pas affaiblir les contrôles d'autorisation, introduire de repli implicite ou de rejeu automatique.
+Lire [README_FR.md](README_FR.md), [ARCHITECTURE_FR.md](ARCHITECTURE_FR.md), [STARTUP_FR.md](STARTUP_FR.md) et [SECURITY.md](SECURITY.md). Utiliser un clone indépendant et des données fictives. Les commandes ci-dessus préparent les dépendances verrouillées puis lancent les trois suites sans matériel. Exécuter également les deux commandes Ruff depuis la racine ; elles distinguent Python 3.12 côté Mac et Python 3.7 côté adaptateur. Préserver la compatibilité des deux encodeurs MTL et leurs tests de parité. Ajouter des tests de non-régression et préciser les éventuelles recettes physiques réalisées. Ne pas affaiblir les contrôles d'autorisation, introduire de repli implicite ou de rejeu automatique.
 
 Enki applique le versionnement sémantique à ses contrats publics REST et MCP : les versions correctives corrigent les défauts sans rupture, les versions mineures ajoutent des capacités rétrocompatibles et les versions majeures peuvent introduire des ruptures de compatibilité. Toute modification d'un contrat doit être examinée et documentée avant intégration.
 

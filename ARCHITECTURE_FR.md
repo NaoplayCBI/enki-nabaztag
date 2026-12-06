@@ -2,7 +2,7 @@
 
 [English](ARCHITECTURE.md) | [Français](ARCHITECTURE_FR.md)
 
-Référence : v1.0.0, fondée sur l'implémentation qualifiée le 6 décembre 2026 sur l'infrastructure de référence. 254 tests automatisés réussis sur macOS et Ubuntu ; démarrage public, accès MCP distant et restitution physique confirmés. Voir le guide d'exploitation pour la recette détaillée et ses limites.
+Référence : v1.0.1. La v1.0.0 sous-jacente a réussi 254 tests automatisés sur macOS et Ubuntu, avec démarrage public, accès MCP distant et restitution physique confirmés sur l'infrastructure de référence le 6 décembre 2026. La v1.0.1 ajoute huit tests de parité des encodeurs MTL (262 tests au total) et les contrôles Ruff, sans modification des contrats REST/MCP. Voir le guide d'exploitation pour la recette détaillée et ses limites.
 
 ## 1. Architecture générale
 
@@ -338,7 +338,7 @@ Le mode hors ligne Hugging Face a été testé avec les modèles préinstallés,
 
 ## 8. Capacités métier et contrat d'expression
 
-La v1.0.0 expose six capacités physiques en POST et une consultation d'état en GET. Les autres endpoints locaux de supervision figurent dans la section État et supervision.
+La v1.0.1 expose six capacités physiques en POST et une consultation d'état en GET. Les autres endpoints locaux de supervision figurent dans la section État et supervision.
 
 | REST | MCP | Responsabilité |
 |---|---|---|
@@ -393,9 +393,9 @@ POST /v1/music accepte tempo, tracks et musical_animation facultative. POST /v1/
 - GET /v1/health : santé agrégée, HTTP 200 même si degraded ; Gateway, Enki, parole et musique.
 - GET /v1/state (Bearer) : state, available, commands_enabled ; enki_get_state est le septième outil MCP.
 - GET /v1/diagnostics (Bearer) : version, état NabWeb, clients, oreilles, présence matérielle audio/RFID et dépendances. Pas de diagnostic exposé via MCP.
-- À l'origine, état primaire via GET /api/state de NabBlockly. En v1.0.0 de référence, l'état primaire vient de l'adaptateur natif ; GET /system-info/ de NabWeb est toujours interrogé sans cache pour le corroborer. Désaccord ou source inaccessible : unknown. Seuls les diagnostics HTML peuvent utiliser le cache court.
+- À l'origine, état primaire via GET /api/state de NabBlockly. Dans la configuration de référence, l'état primaire vient de l'adaptateur natif ; GET /system-info/ de NabWeb est toujours interrogé sans cache pour le corroborer. Désaccord ou source inaccessible : unknown. Seuls les diagnostics HTML peuvent utiliser le cache court.
 - Avant génération et avant soumission audio, ou avant animation silencieuse, vérification fraîche sous verrou : idle requis. HTTP 409 pour état connu non idle, 503 si inconnu/inaccessible/désactivé, 429 si occupé. Pas de réveil automatique, pas de retry automatique ni d'atomicité entre lecture et commande. Les appels directs aux interfaces PyNab hors Gateway ne bénéficient pas de sa gouvernance ; le pare-feu réduit ces accès.
-- Nabclockd conserve son autonomie. Dérogation manuelle réservée à l'administration locale ; aucun endpoint sleep/wakeup ; en v1.0.0 la clé SSH applicative est limitée au Native Adapter. Les horaires par jour basculent à 03h00 dans la version installée.
+- Nabclockd conserve son autonomie. Dérogation manuelle réservée à l'administration locale ; aucun endpoint sleep/wakeup ; la clé SSH applicative est limitée au Native Adapter. Les horaires par jour basculent à 03h00 dans la version installée.
 - Musique : les longues queues de résonance sont tronquées avec fondu d'une seconde si nécessaire, budget nominal +10 s et plafond MP3 70 s (marge de trame au plafond absolu). Pas de suppression du silence. Le rendu intermédiaire reste limité par le timeout FluidSynth.
 - Validation sur l'installation de référence le 5 décembre 2026 : rendu de 128/128 instruments sur une composition de référence et validation auditive des fondus ; pas une preuve de toutes les compositions possibles.
 - NabBlockly expose state, mode et command, pas info. Les notifications natives sont conservées en mémoire Nabd et affichées au repos uniquement ; port natif 10543 maintenu local. NabBlockly tourne en root et son HTTP LAN n'est pas authentifié : dette de sécurité préexistante.

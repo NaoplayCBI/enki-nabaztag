@@ -2,7 +2,7 @@
 
 [English](ARCHITECTURE.md) | [Français](ARCHITECTURE_FR.md)
 
-Reference: v1.0.0, based on the implementation qualified on December 6, 2026 on the reference infrastructure. 254 automated tests passed on macOS and Ubuntu; public-mode startup, remote MCP access and physical playback confirmed. See the operations guide for detailed acceptance evidence and limitations.
+Reference: v1.0.1. The underlying v1.0.0 passed 254 automated tests on macOS and Ubuntu, with public-mode startup, remote MCP access and physical playback confirmed on the reference infrastructure on December 6, 2026. Version v1.0.1 adds eight MTL encoder parity tests (262 tests total) and Ruff checks, without changing the REST/MCP contracts. See the operations guide for detailed acceptance evidence and limitations.
 
 ## 1. Overall architecture
 
@@ -338,7 +338,7 @@ Hugging Face offline mode was tested with preinstalled models, including speech.
 
 ## 8. Domain capabilities and expression contract
 
-The v1.0.0 reference API exposes six physical POST capabilities and one read-only GET state tool:
+The v1.0.1 reference API exposes six physical POST capabilities and one read-only GET state tool:
 
 | REST | MCP | Responsibility |
 |---|---|---|
@@ -393,9 +393,9 @@ POST /v1/music accepts tempo, tracks and optional musical_animation. POST /v1/ex
 - GET /v1/health: aggregate health, HTTP 200 even when degraded; Gateway, Enki, speech and music.
 - GET /v1/state (Bearer): state, available, commands_enabled; enki_get_state is the seventh MCP tool.
 - GET /v1/diagnostics (Bearer): version, NabWeb state, clients, ears, audio/RFID hardware presence and dependencies. No diagnostics exposed through MCP.
-- Originally, primary state was obtained through NabBlockly GET /api/state. In the v1.0.0 reference configuration it comes from the native adapter; uncached NabWeb GET /system-info/ still corroborates it. Disagreement or unavailable source: unknown. Only HTML diagnostics may use the short cache.
+- Originally, primary state was obtained through NabBlockly GET /api/state. In the reference configuration it comes from the native adapter; uncached NabWeb GET /system-info/ still corroborates it. Disagreement or unavailable source: unknown. Only HTML diagnostics may use the short cache.
 - Fresh check under lock before generation and audio submission, or before silent animation: idle required. HTTP 409 for known non-idle state, 503 for unknown/unreachable/disabled, 429 when busy. No automatic wake-up, no automatic retry and no atomicity between state read and command. Direct calls to PyNab outside the Gateway bypass its governance; the firewall reduces this access.
-- Nabclockd remains autonomous. Manual override is restricted to local administration; no sleep/wakeup endpoint; in v1.0.0 the application SSH key is restricted to the Native Adapter. Daily schedules switch at 03:00 in the installed version.
+- Nabclockd remains autonomous. Manual override is restricted to local administration; no sleep/wakeup endpoint; the application SSH key is restricted to the Native Adapter. Daily schedules switch at 03:00 in the installed version.
 - Music: long resonance tails are truncated with a one-second fade if necessary, nominal budget +10 s and 70 s MP3 cap (frame margin at the absolute cap). No silence removal. Intermediate rendering remains bounded by the FluidSynth timeout.
 - Reference acceptance on December 5, 2026: 128/128 instruments rendered on a reference composition and audible fade validated; not proof of all possible compositions.
 - NabBlockly exposes state, mode and command, not info. Native notifications are stored in Nabd memory and displayed only at idle; native port 10543 remains local. NabBlockly runs as root and its LAN HTTP is unauthenticated: pre-existing security debt.

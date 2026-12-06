@@ -1,8 +1,8 @@
-# Enki — Operations — v1.0.0
+# Enki — Operations — v1.0.1
 
 [English](STARTUP.md) | [Français](STARTUP_FR.md)
 
-v1.0.0, based on the implementation qualified on December 6, 2026: 254 automated tests passed, full native configuration, public-mode startup and remote MCP physical acceptance on the reference infrastructure. This guide assumes working PyNab and installed external components; it is not a turnkey clean-machine installer.
+v1.0.1: 262 automated tests, including eight new MTL parity tests. The underlying v1.0.0 passed 254 tests and remote MCP physical acceptance with the full native configuration and public mode on the reference infrastructure on December 6, 2026. This guide assumes working PyNab and installed external components; it is not a turnkey clean-machine installer.
 
 ## Prerequisites
 
@@ -67,7 +67,7 @@ bash test.sh
 
 The script checks the lockfile, uses the Gateway uv environment and copies only Python files to a private temporary directory. It supplies a synthetic REST key and documentation-only addresses, without loading .env, the actual key or inherited Enki environment variables. Native flags are disabled in this test environment; dedicated tests simulate them. No production service is started; isolated HTTP tests use ephemeral loopback ports. The temporary copy is removed on normal exit, including when tests fail.
 
-The December 6, 2026 automated acceptance comprises 170 Gateway/MCP, 71 native and 13 configuration/DNS tests, 254 passed in total. All tests must pass before a tag. Updating the running installation remains a separate operation: stop the affected services before changing their code or configuration, check the repository, fetch the changes and prepare dependencies with uv sync --locked. Inspect any lockfile diff before committing.
+The v1.0.1 suite comprises 178 Gateway/MCP, 71 native and 13 configuration/DNS tests, 262 in total. The December 6, 2026 v1.0.0 acceptance comprised 254 tests. The new tests compare both MTL encoders; Ruff checks the source in CI. All tests must pass before a tag. Updating the running installation remains a separate operation: stop the affected services before changing their code or configuration, check the repository, fetch the changes and prepare dependencies with uv sync --locked. Inspect any lockfile diff before committing.
 
 ## MCP testing
 
@@ -179,7 +179,7 @@ Refresh the plugin if needed to discover seven tools including enki_get_state. T
 
 ### Night-time development
 
-Keep nabclockd running in normal operation. For a deliberate local test, a physical button click can trigger a native wake-up override; the installed code uses sleep_wakeup_override and clears it when the schedule matches the requested state. For isolated native tests, the administrator can temporarily stop nabclockd over SSH, test wakeup via nc localhost 10543, then restore the service and normal schedule. Do not leave the service stopped in normal operation. Customized schedules before 03:00 use the preceding day. SSH administration uses a separate key; v1.0.0 application SSH is restricted to the Native Adapter, with no sleep/wake operation or exposed Nabd port. Caution: test commands may produce sound, including at night.
+Keep nabclockd running in normal operation. For a deliberate local test, a physical button click can trigger a native wake-up override; the installed code uses sleep_wakeup_override and clears it when the schedule matches the requested state. For isolated native tests, the administrator can temporarily stop nabclockd over SSH, test wakeup via nc localhost 10543, then restore the service and normal schedule. Do not leave the service stopped in normal operation. Customized schedules before 03:00 use the preceding day. SSH administration uses a separate key; application SSH is restricted to the Native Adapter, with no sleep/wake operation or exposed Nabd port. Caution: test commands may produce sound, including at night.
 
 ### Tests
 
@@ -195,7 +195,7 @@ The second test is optional and silent, requires the local SoundFont, FluidSynth
 
 In the enki realm, set Offline Session Idle to 90 days, enable Offline Session Max Limited and set Offline Session Max to 365 days. Keep Access Token Lifespan at five minutes, Revoke Refresh Token enabled and Refresh Token Max Reuse at 0. In the enki-chatgpt client, set offline_access to Default and check effective user roles (offline_access and enki:speak). Do not modify the master realm. Check the offline session after reconnecting.
 
-Create family accounts without administrative roles. Obtain their UUIDs from Users > Details. In gateway/.env, replace ENKI_ALLOWED_SUB with ENKI_ALLOWED_SUBS (comma-separated list, no angle brackets). Keep UUIDs and secrets outside Git. Restart with bash stop.sh followed by bash start.sh --public. From gateway, run uv run --locked python -m unittest discover -s tests -v (170 Gateway/MCP tests).
+Create family accounts without administrative roles. Obtain their UUIDs from Users > Details. In gateway/.env, replace ENKI_ALLOWED_SUB with ENKI_ALLOWED_SUBS (comma-separated list, no angle brackets). Keep UUIDs and secrets outside Git. Restart with bash stop.sh followed by bash start.sh --public. From gateway, run uv run --locked python -m unittest discover -s tests -v (178 Gateway/MCP tests).
 
 Revocation: remove the role and revoke only the affected user's sessions in Keycloak. To block new invocations without waiting for JWT expiry, also remove the UUID from .env and restart. Keep at least one authorized identity. Test the primary account and the second account independently; do not confuse automatic SSO with authentication of a second identity. Use a separate browser session if needed.
 
@@ -263,7 +263,7 @@ In gateway/.env set ENKI_NATIVE_STATE, ENKI_NATIVE_AUDIO and ENKI_NATIVE_VERIFIE
 bash status.sh
 ```
 
-Expected: 170 Gateway/MCP and 71 native adapter tests. Through the restricted SSH identity, submit an invalid verified_audio request (invalid token/digest): expect rejected/invalid_request; state must remain queryable. When awake and idle, test short and long speech through MCP; expect completed with “Audio integrity verified on Enki and native processing completed; not independent physical confirmation.” Confirm audible playback manually. As administrator check `sudo ls -la /dev/shm/enki-audio` after completion; expect no residual audio. Never automatically retry unknown. Combined choreography is not covered by this acceptance. These checks passed on December 5, 2026.
+Expected: 178 Gateway/MCP and 71 native adapter tests. Through the restricted SSH identity, submit an invalid verified_audio request (invalid token/digest): expect rejected/invalid_request; state must remain queryable. When awake and idle, test short and long speech through MCP; expect completed with “Audio integrity verified on Enki and native processing completed; not independent physical confirmation.” Confirm audible playback manually. As administrator check `sudo ls -la /dev/shm/enki-audio` after completion; expect no residual audio. Never automatically retry unknown. Combined choreography is not covered by this acceptance. These checks passed on December 5, 2026.
 
 ## Verified expression acceptance
 
@@ -393,7 +393,7 @@ sudo /etc/enki-firewall/rollback.sh
 
 On the Mac, inspect only directory metadata: `find "${TMPDIR:-/tmp}" -maxdepth 1 -type d -name 'enki-private-*' -exec ls -lad {} \;`. An active directory has mode 0700 and .owner.lock mode 0600. After a normal stop it disappears. An orphan created by the marked-spool protocol is eligible after all entries are at least 900 seconds old and is checked every 60 seconds while the Gateway runs. Inspect old unmarked directories only with all relevant Gateway instances stopped; use rmdir for empty directories, never a broad recursive delete. Do not replay old commands. Pi RAM cleanup is request-triggered, not periodic.
 
-Run the Gateway and native suites (170 and 71 tests). Check public metadata returns 200, admin/internal routes 404, anonymous and invalid-bearer POST /mcp 401 with WWW-Authenticate. Check Server and Alt-Svc are absent on tested public responses. Use the actual public hostname and a separate mobile network for external checks. Confirm playback manually only with Enki awake and idle; an asleep rejection is expected. See architecture for residual risks.
+Run the Gateway and native suites (178 and 71 tests). Check public metadata returns 200, admin/internal routes 404, anonymous and invalid-bearer POST /mcp 401 with WWW-Authenticate. Check Server and Alt-Svc are absent on tested public responses. Use the actual public hostname and a separate mobile network for external checks. Confirm playback manually only with Enki awake and idle; an asleep rejection is expected. See architecture for residual risks.
 
 ## Final v1.0.0 acceptance
 
