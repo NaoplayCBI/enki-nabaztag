@@ -10,6 +10,8 @@ ISSUER = os.getenv("ENKI_OAUTH_ISSUER", "http://127.0.0.1:8081/realms/enki")
 RESOURCE = os.getenv("ENKI_MCP_RESOURCE", "http://127.0.0.1:8001/mcp")
 AUDIENCE = os.getenv("ENKI_OAUTH_AUDIENCE", "enki-mcp")
 CLIENT = os.getenv("ENKI_OAUTH_CLIENT", "enki-inspector")
+# Fetch signing keys from the trusted local Keycloak, not the public issuer.
+# The issuer remains the exact value validated in incoming access tokens.
 JWKS = "http://127.0.0.1:8081/realms/enki/protocol/openid-connect/certs"
 ROLE = "enki:speak"
 LOG = logging.getLogger(__name__)
@@ -18,9 +20,6 @@ LOG = logging.getLogger(__name__)
 def reject(reason):
     LOG.warning("MCP authentication rejected: %s", reason)
     return None
-
-
-from auth_config import allowed_subjects
 
 
 class KeycloakVerifier:

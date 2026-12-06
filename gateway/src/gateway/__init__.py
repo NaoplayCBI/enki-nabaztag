@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from gateway!")
+"""Enki Gateway distribution metadata; use the repository scripts to run services."""
