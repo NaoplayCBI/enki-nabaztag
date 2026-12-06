@@ -8,13 +8,17 @@ Enki is a personal project that gives a Nabaztag fitted with a TagTagTag board a
 
 The aim is not to turn the rabbit into an autonomous conversational assistant. The model understands the intent and composes the message; Enki speaks it and can accompany it with LED and ear choreography. Speech synthesis runs locally on a Mac, without a cloud text-to-speech service.
 
-<p align="center">
-  <img src="assets/enki.jpg" alt="Enki, a Nabaztag with illuminated LEDs and striped ears" width="240">
-</p>
-
-<p align="center">
-  <a href="https://youtu.be/A8aGcIRuZrc">Watch Enki in action on YouTube</a>
-</p>
+<table>
+  <tr>
+    <td align="center" valign="middle">
+      <img src="assets/enki.jpg" alt="Enki, a Nabaztag with illuminated LEDs and striped ears" width="160">
+    </td>
+    <td align="center" valign="middle">
+      <a href="https://youtu.be/A8aGcIRuZrc"><img src="https://i.ytimg.com/vi/A8aGcIRuZrc/hqdefault.jpg" alt="Watch Enki in action on YouTube" width="400"></a><br>
+      <a href="https://youtu.be/A8aGcIRuZrc">▶ Watch Enki in action on YouTube</a>
+    </td>
+  </tr>
+</table>
 
 ## Example
 
