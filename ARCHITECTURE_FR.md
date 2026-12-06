@@ -124,7 +124,7 @@ sequenceDiagram
     N-->>G: state
     G->>W: GET /system-info/
     W-->>G: state
-    Note over G: Concordance idle ; génération, mixage, padding, taille et SHA-256
+    Note over G: Concordance idle - génération, mixage, padding, taille et SHA-256
     G->>N: SSH state
     N-->>G: state
     G->>W: GET /system-info/
