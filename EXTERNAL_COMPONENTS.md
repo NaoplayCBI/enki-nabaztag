@@ -110,6 +110,18 @@ The pinned upstream model manager misleadingly reported cuda in its startup bann
 
 Le 6 décembre 2026, la synthèse française a réussi dans le clone indépendant : modèle et voix vérifiés, réponse HTTP 200, MP3 non silencieux de 58 028 octets, durée 3,62 s et fréquence 24 kHz. Les traces du moteur indiquent MPS avec repli CPU, malgré une mention cuda incohérente du gestionnaire et CUDA indisponible. Aucun port ouvert par le test, aucune commande physique ; pas de validation auditive indépendante. Le démarrage réel via le superviseur, une machine vierge et le déploiement Enki complet restent hors du périmètre de cette recette.
 
+## Raspberry Pi firmware and legacy transport / Micrologiciel et transport historique
+
+Reference PyNab installation observed on December 6, 2026:
+
+- Upstream [nabaztag2018/pynab](https://github.com/nabaztag2018/pynab).
+- Version [v1.0.2](https://github.com/nabaztag2018/pynab/tree/v1.0.2), exact commit `6a847d66f35daada99f995881b199d7ff7ffd911`. The upstream tag resolves to that commit, and the local Git checkout reported no changes.
+- [License at this revision](https://github.com/nabaztag2018/pynab/blob/6a847d66f35daada99f995881b199d7ff7ffd911/LICENSE): GNU GPL v3.
+- Enki uses the existing Nabd and NabWeb interfaces; the Native Adapter is a separate process and does not import PyNab modules. Do not reinstall or downgrade working firmware solely to match this historical reference.
+- NabBlockly is present in a separate directory within the local PyNab installation. It is not part of the upstream v1.0.2 Git tree. Its exact source revision and license remain to be established separately. It is not required for the recommended native transport.
+
+Le 6 décembre 2026, le dépôt local PyNab était propre et son commit correspondait exactement au tag officiel v1.0.2. NabBlockly est présent à part dans l'installation, mais absent de l'arborescence Git amont de cette version. Sa provenance exacte reste à vérifier. Enki ne redistribue pas PyNab ni NabBlockly ; le transport natif est la configuration de référence. Ne pas réinstaller ou rétrograder un micrologiciel fonctionnel uniquement pour reproduire cette référence historique.
+
 ## Musical assets / Ressources musicales
 
 | Property | Reference observation |
