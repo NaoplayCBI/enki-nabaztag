@@ -110,4 +110,4 @@ December 6, 2026: targeted resilience and operations review, HTTP 200 health che
 
 ## License
 
-Copyright 2026 Christophe Bandini. Project code is licensed under [Apache-2.0](LICENSE); see [NOTICE](NOTICE). External components, speech models and SoundFonts retain their own licenses. No speech models or SoundFonts are distributed in this repository.
+Copyright 2026 Christophe Bandini. Project code is licensed under [Apache-2.0](LICENSE); see [NOTICE](NOTICE). External components, speech models and SoundFonts retain their own licenses. No speech models or SoundFonts are distributed in this repository. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for external components and their licenses.

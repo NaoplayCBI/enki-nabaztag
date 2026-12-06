@@ -110,4 +110,4 @@ Configuration de référence native intégrale, SSH restreint, audio vérifié, 
 
 ## Licence
 
-Copyright 2026 Christophe Bandini. Code du projet sous [Apache-2.0](LICENSE) ; voir [NOTICE](NOTICE). Les composants externes, les modèles vocaux et les SoundFonts conservent leurs licences propres. Aucun modèle ni SoundFont n'est distribué dans ce dépôt.
+Copyright 2026 Christophe Bandini. Code du projet sous [Apache-2.0](LICENSE) ; voir [NOTICE](NOTICE). Les composants externes, les modèles vocaux et les SoundFonts conservent leurs licences propres. Aucun modèle ni SoundFont n'est distribué dans ce dépôt. Voir [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) pour les composants externes et leurs licences.

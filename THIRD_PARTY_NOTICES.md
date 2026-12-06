@@ -1,0 +1,33 @@
+# Third-party components and attribution / Composants tiers et attribution
+
+Enki project source is licensed under Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)). This repository distributes Enki source, tests and documentation, not the binaries, model weights, voice packs, SoundFonts, operating systems or complete source trees of the external products below. Install those separately from trusted sources, and retain their original license and copyright notices. Their licenses are not replaced by Enki's license.
+
+Le dépôt distribue les sources d'Enki, ses tests et sa documentation, et non les binaires, modèles, voix, banques de sons, systèmes d'exploitation ou dépôts complets des composants externes. Installer ces composants séparément, depuis des sources de confiance, en conservant leurs licences et mentions d'origine.
+
+## Runtime components / Composants d'exécution
+
+| Component | Upstream license or status | Use by Enki |
+|---|---|---|
+| [PyNab](https://github.com/nabaztag2018/pynab) | [GNU GPL v3](https://github.com/nabaztag2018/pynab/blob/master/LICENSE); see upstream file notices for exact terms | Existing firmware/services; Nabd JSON protocol and NabWeb HTTP. No PyNab module imported by the native adapter. |
+| [NabBlockly](https://github.com/pguyot/nabblockly) | Exact license of installed version not established; no root LICENSE located during this review | Optional historical HTTP transport, not bundled or required for native audio/control. |
+| [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI) | [Apache-2.0](https://github.com/remsky/Kokoro-FastAPI/blob/master/LICENSE); upstream README also identifies MIT-licensed inference code | Separate local HTTP speech synthesis service. |
+| [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | Apache-2.0 for upstream model weights; consult model/voice attribution and individual asset notices | Speech model installed separately. Other locally installed models and voice assets require their own provenance checks. |
+| [FluidSynth](https://www.fluidsynth.org/wiki/LicensingFAQ/) | LGPL; exact binary obligations depend on build and linked libraries | Separate command-line MIDI renderer. |
+| [FluidR3 GM](https://github.com/pianobooster/fluid-soundfont) | [MIT notice for the referenced upstream distribution](https://github.com/pianobooster/fluid-soundfont/blob/main/COPYING), copyright Frank Wen (2000–2002, 2008) | External SoundFont; retain the license accompanying the actual file. |
+| [FFmpeg / FFprobe](https://www.ffmpeg.org/legal.html) | LGPL-2.1-or-later by default, GPL-2.0-or-later when applicable build options are enabled; actual build may have other restrictions | Separate audio processing executables. |
+| [Caddy](https://github.com/caddyserver/caddy/blob/master/LICENSE) | Apache-2.0 | Separate optional HTTPS reverse proxy. |
+| [Keycloak](https://github.com/keycloak/keycloak/blob/main/LICENSE.txt) | Apache-2.0 | Separate optional OAuth identity service. |
+| [PostgreSQL](https://www.postgresql.org/about/licence/) | PostgreSQL License | Separate optional database. |
+| [OpenJDK](https://github.com/openjdk/jdk/blob/master/LICENSE) | GPL v2; Classpath Exception applies where indicated by the relevant notices | Runtime for Keycloak; installed separately. |
+| [uv](https://docs.astral.sh/uv/reference/policies/license/) | MIT OR Apache-2.0 | Environment and dependency management. |
+| [CPython](https://docs.python.org/3/license.html) | PSF license and accompanying third-party notices | Runtime; installed separately. |
+
+The Gateway's Python dependencies are declared in [gateway/pyproject.toml](gateway/pyproject.toml) and pinned in [gateway/uv.lock](gateway/uv.lock). Those files are a dependency inventory, not a complete license manifest. The installed distributions' license metadata and notices must be checked before bundling any dependencies. The GitHub Actions workflow uses separately distributed tools; it does not redistribute them.
+
+## Scope of the review / Périmètre de la revue
+
+Upstream project licenses were reviewed on December 6, 2026. This is a preliminary source-distribution inventory, not an exhaustive audit of every transitive dependency, binary build, model, voice asset or installed version. In particular, the exact Kokoro environment, SoundFont provenance and installed PyNab/NabBlockly revisions remain to be recorded. The Native Adapter is a separate process communicating with Nabd over its local protocol; Enki neither distributes nor modifies PyNab. This separation is relevant to licensing but is not a blanket legal determination for future combined distributions. Reassess licensing before shipping a bundled image, binary distribution or copied upstream code.
+
+La revue concerne la distribution des sources. Les licences et versions exactes des composants effectivement installés, ainsi que l'origine des modèles et banques de sons, restent à rapprocher de cet inventaire. Toute distribution combinée ou reprise de code tiers nécessite une nouvelle analyse.
+
+Nabaztag and TagTagTag are names of the respective external projects/products. Enki is an independent project; its name and documentation do not imply endorsement or official affiliation.
