@@ -12,7 +12,7 @@ Installation de référence : macOS sur Apple Silicon, Enki v0.9.0, constat du 6
 - Local Git status: clean (does not establish the integrity of ignored model files or the virtual environment).
 - [License at this revision](https://github.com/remsky/Kokoro-FastAPI/blob/b59f648ba180460f7768c523d277d3c3c9c5a3a9/LICENSE): Apache-2.0.
 - Qualified runtime: Python 3.12.16; native Apple Silicon MPS, using the upstream `start-gpu_mac.sh` script.
-- The upstream lockfile does not reproduce the previously qualified installed dependency set. The installed package inventory is now recorded; a fresh reconstruction still requires qualification. Do not silently substitute the upstream lockfile for that environment.
+- The upstream lockfile does not reproduce the previously qualified installed dependency set. The installed package inventory is recorded, and a fresh source checkout and virtual environment were successfully reconstructed on the reference Mac on December 6, 2026. Real synthesis using that reconstructed environment remains to be verified. Do not silently substitute the upstream lockfile for that environment.
 
 For a new checkout only, from the Enki repository root, the source can be retrieved at the reference revision:
 
@@ -57,9 +57,9 @@ For a **fresh** Kokoro checkout within an independent Enki source tree, with uv 
 )
 ```
 
-This recipe has not yet been executed on a fresh checkout. It must not be used to replace an existing environment. Provision the model assets separately from the pinned sources, verify their digests, then qualify actual synthesis. The upstream startup script executes `uv pip install -e .` before starting Kokoro; check the version inventory again after startup to detect dependency drift. Do not run `uv sync` using the upstream Kokoro lockfile to recreate this reference set.
+This recipe was executed successfully on a fresh checkout on December 6, 2026: 133 external distributions installed, editable Kokoro installed, uv pip check passed, and all 134 distinct installed versions matched the inventory. The same Mac and its existing uv cache were used. This is not a clean-machine test, nor a hash-pinned supply-chain reproduction. The installer reported that spaCy 3.8.5 was yanked for incorrectly specified Python 3.13 support; the reference stays on Python 3.12.16 and the observed version is deliberately retained rather than silently upgraded. It must not be used to replace an existing environment. Provision the model assets separately from the pinned sources, verify their digests, then qualify actual synthesis. The upstream startup script executes `uv pip install -e .` before starting Kokoro; check the version inventory again after startup to detect dependency drift. Do not run `uv sync` using the upstream Kokoro lockfile to recreate this reference set.
 
-L'inventaire versionné contient 134 distributions distinctes ; le fichier d'installation contient les 133 dépendances externes. Le projet Kokoro est installé séparément en mode éditable. La recette ci-dessus est réservée à un nouvel environnement macOS arm64/Python 3.12.16 et reste à qualifier. Elle ne verrouille pas les empreintes des artefacts. Après préparation et démarrage, contrôler à nouveau les versions et vérifier les ressources vocales. Ne jamais synchroniser aveuglément le lockfile amont ni modifier l'environnement de production.
+L'inventaire versionné contient 134 distributions distinctes ; le fichier d'installation contient les 133 dépendances externes. Le projet Kokoro est installé séparément en mode éditable. La recette ci-dessus est réservée à un nouvel environnement macOS arm64/Python 3.12.16. Elle a été exécutée avec succès le 6 décembre 2026 sur le Mac de référence (nouveau clone et nouvel environnement, cache uv existant) : 134 versions conformes et contrôle de compatibilité réussi. spaCy 3.8.5 est signalé comme retiré de la sélection normale pour une déclaration incorrecte de compatibilité Python 3.13 ; la version observée est conservée sur Python 3.12.16. Il ne s'agit pas d'une qualification sur machine vierge. Elle ne verrouille pas les empreintes des artefacts. Après préparation et démarrage, contrôler à nouveau les versions et vérifier les ressources vocales. Ne jamais synchroniser aveuglément le lockfile amont ni modifier l'environnement de production.
 
 ## Speech assets / Ressources vocales
 
@@ -75,6 +75,21 @@ For existing files, that downloader checks presence, minimum model size and JSON
 Pour les fichiers déjà présents, le script ne recalcule pas les SHA-256 attendus. Le téléchargement du tuner Inno ignore également les poids existants. Un démarrage réussi ne prouve donc pas l'intégrité des modèles.
 
 Default French voice: `ff_siwis`. The upstream tree at the exact source revision identifies `api/src/voices/v1_0/ff_siwis.pt` as Git blob `5910d6a296f1e4713b426b18b3625ac4481bd952` (523425 bytes). On December 6, 2026, the reference installation returned the same Git blob ID. The local model and configuration SHA-256 values also matched both upstream digests in the table. Voice packs and tuner weights are not redistributed by Enki.
+
+### Real synthesis check / Contrôle de synthèse réelle
+
+Use only the independent checkout and its reconstructed environment. The upstream download function can provision the main model without invoking the optional tuner download:
+
+```bash
+cd Kokoro-FastAPI
+.venv/bin/python -c 'import socket; socket.setdefaulttimeout(30); from docker.scripts.download_model import download_model; download_model("api/src/models/v1_0")'
+cd ..
+Kokoro-FastAPI/.venv/bin/python scripts/check_kokoro_synthesis.py
+```
+
+The check verifies the reference source, interpreter, model SHA-256 values and reference voice Git blob before loading the real model on MPS. It runs the ASGI application lifespan and requests the same MP3 speech endpoint used by Enki, then decodes and checks that audio is finite, non-silent and has a plausible duration. No listener or physical command is involved. It sets Hugging Face offline mode, but this is not a network sandbox; existing user caches may be used. The optional voice-cloning tuner is disabled. The smoke check is separate from the 254 hardware-independent tests and has not yet been executed.
+
+Le contrôle utilise uniquement le clone indépendant. Il vérifie les empreintes, charge le vrai modèle MPS et décode une réponse MP3 de l'API en mémoire, sans ouvrir de port ni solliciter le lapin. Les caches locaux peuvent être utilisés ; le mode Hugging Face hors ligne ne constitue pas un confinement réseau. Le tuner facultatif reste désactivé. Ce contrôle, distinct des 254 tests automatisés, reste à exécuter.
 
 ## Musical assets / Ressources musicales
 

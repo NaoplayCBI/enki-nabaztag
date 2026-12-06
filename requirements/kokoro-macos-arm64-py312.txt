@@ -1,6 +1,8 @@
 # Observed Kokoro-FastAPI runtime dependencies, 2026-12-06.
 # Reference: macOS Apple Silicon, Python 3.12.16; source b59f648ba180460f7768c523d277d3c3c9c5a3a9.
 # Version snapshot, NOT a hash-locked or cross-platform requirements file.
+# Fresh checkout/venv reconstruction passed on the reference Mac (existing uv cache).
+# spaCy 3.8.5 is yanked for incorrect Python 3.13 support; retained on Python 3.12.16.
 # Install only in a fresh dedicated Kokoro virtual environment.
 # The editable kokoro-fastapi==0.10.1rc1 project is installed separately from the pinned source.
 # The spaCy model wheel URL is taken from that revision's pyproject.toml.
