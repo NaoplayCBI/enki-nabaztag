@@ -1,0 +1,64 @@
+
+# Secrets and local configuration
+.api-key
+.env
+.env.*
+!.env.example
+config.local.*
+*.pem
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# External TTS engine
+/Kokoro-FastAPI/
+
+# Audio files and temporary data
+*.mp3
+*.wav
+*.aiff
+*.flac
+*.log
+
+# Manual backups
+gateway/gateway-v*.py
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+
+# Local speech disable switch
+.speech-disabled
+
+# Private supervisor runtime
+/.runtime/
+
+# Local musical assets and generated MIDI
+/music/soundfonts/
+*.sf2
+*.sf3
+*.mid
+*.midi
+
+# Local secrets, certificates and configuration backups
+**/.env
+**/.env.*
+!gateway/.env.example
+**/.api-key
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/id_ed25519
+**/id_rsa
+**/known_hosts
+**/.venv*/
+.DS_Store

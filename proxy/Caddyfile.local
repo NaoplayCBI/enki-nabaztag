@@ -1,0 +1,23 @@
+# Local route-filter test only. No TLS or public listener.
+{
+    admin off
+    auto_https off
+}
+
+http://127.0.0.1:8444 {
+    bind 127.0.0.1
+
+    @mcp path /mcp /.well-known/oauth-protected-resource/mcp
+    handle @mcp {
+        reverse_proxy 127.0.0.1:8001
+    }
+
+    @identity path /realms/enki/.well-known/openid-configuration /realms/enki/protocol/openid-connect/auth /realms/enki/protocol/openid-connect/token /realms/enki/protocol/openid-connect/certs /realms/enki/login-actions/* /resources/*
+    handle @identity {
+        reverse_proxy 127.0.0.1:8081
+    }
+
+    handle {
+        respond "Not found" 404
+    }
+}

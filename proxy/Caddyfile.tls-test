@@ -1,0 +1,35 @@
+# Public hostname simulation on loopback only. No public ACME.
+# Set ENKI_PUBLIC_HOST explicitly in the process environment.
+{
+    admin off
+    auto_https disable_redirects
+    skip_install_trust
+}
+
+https://{$ENKI_PUBLIC_HOST}:8444 {
+    bind 127.0.0.1
+    tls internal
+
+    @mcp path /mcp /.well-known/oauth-protected-resource/mcp
+    handle @mcp {
+        reverse_proxy 127.0.0.1:8001 {
+            header_up Host 127.0.0.1:8001
+        }
+    }
+
+    @identity path /realms/enki/.well-known/openid-configuration /realms/enki/protocol/openid-connect/auth /realms/enki/protocol/openid-connect/token /realms/enki/protocol/openid-connect/certs /realms/enki/protocol/openid-connect/revoke /realms/enki/login-actions/* /resources/*
+    handle @identity {
+        reverse_proxy 127.0.0.1:8081 {
+            header_up Host {$ENKI_PUBLIC_HOST}
+            header_up X-Forwarded-Host {$ENKI_PUBLIC_HOST}
+            header_up X-Forwarded-Port 443
+            header_up X-Forwarded-Proto https
+            header_up -Forwarded
+            header_up -X-Forwarded-Prefix
+        }
+    }
+
+    handle {
+        respond "Not found" 404
+    }
+}
