@@ -8,6 +8,10 @@ Enki est un projet personnel qui donne une nouvelle vie à un Nabaztag équipé 
 
 L'objectif n'est pas de transformer le lapin en assistant conversationnel autonome. Le modèle comprend l'intention et compose le message ; Enki le prononce et peut l'accompagner d'une chorégraphie de LED et d'oreilles. La synthèse vocale est réalisée localement sur un Mac, sans service cloud de synthèse vocale.
 
+<p align="center">
+  <img src="assets/enki.jpg" alt="Enki, un Nabaztag aux oreilles rayées et aux LED allumées" width="240">
+</p>
+
 ## Exemple d'utilisation
 
 > Préviens la maison via Enki que je rentre bientôt.
