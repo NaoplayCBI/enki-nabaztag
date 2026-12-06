@@ -191,7 +191,7 @@ async def lifespan(app):
 
 app = FastAPI(title="Enki Gateway",
               description="API for Enki's physical capabilities. Left and right refer to Enki's own anatomical sides, not the observer.",
-              version="1.0.0", lifespan=lifespan)
+              version="1.0.1", lifespan=lifespan)
 
 # Security
 

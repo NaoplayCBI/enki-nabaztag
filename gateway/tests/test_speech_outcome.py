@@ -105,7 +105,7 @@ class SpeechOutcomeTests(unittest.TestCase):
     def test_invalid_audio_duration(self):
         for value in ("nan", "0", "bad"):
             with self.subTest(value=value), patch.object(gateway.subprocess, "run") as run:
-                def fake(args, **kwargs):
+                def fake(args, *, value=value, **kwargs):
                     if args[0] == "ffprobe":
                         return __import__("subprocess").CompletedProcess(args, 0, stdout=value)
                     Path(args[-1]).write_bytes(b"normalized")

@@ -1,8 +1,8 @@
-# Enki — Exploitation — v1.0.0
+# Enki — Exploitation — v1.0.1
 
 [English](STARTUP.md) | [Français](STARTUP_FR.md)
 
-Référence v1.0.0, fondée sur l'implémentation qualifiée le 6 décembre 2026 : 254 tests automatisés réussis, configuration native intégrale, démarrage public et recette physique MCP distante sur l'infrastructure de référence. Ce guide suppose un PyNab fonctionnel et les composants externes nécessaires ; ce n'est pas un installateur complet sur machines vierges.
+Référence v1.0.1 : 262 tests automatisés, dont huit nouveaux tests de parité MTL. L'implémentation v1.0.0 sous-jacente a réussi 254 tests et la recette physique MCP distante en configuration native intégrale et mode public le 6 décembre 2026 sur l'infrastructure de référence. Ce guide suppose un PyNab fonctionnel et les composants externes nécessaires ; ce n'est pas un installateur complet sur machines vierges.
 
 ## Prérequis
 
@@ -67,7 +67,7 @@ bash test.sh
 
 Le script vérifie le lockfile, utilise l'environnement uv de la Gateway et copie uniquement les fichiers Python dans un répertoire temporaire privé. Il fournit une clé REST fictive et des adresses réservées aux exemples, sans charger .env, la clé réelle ou les variables Enki héritées. Les modes natifs sont désactivés dans cet environnement de test ; les tests dédiés les simulent. Aucun service de production n'est démarré ; les tests HTTP isolés utilisent des ports éphémères sur loopback. La copie temporaire est supprimée en fin de traitement normal, même en cas d'échec des tests.
 
-La recette automatisée du 6 décembre 2026 compte 170 tests Gateway/MCP, 71 natifs et 13 de configuration/DNS, soit 254 réussis. Tous les tests doivent passer avant un tag. Les mises à jour de l'installation en exploitation restent distinctes : arrêter les services concernés avant de changer leur code ou configuration ; vérifier le dépôt, récupérer les modifications et préparer les dépendances avec uv sync --locked. Ne pas modifier le lockfile sans examiner son diff.
+La suite v1.0.1 comprend 178 tests Gateway/MCP, 71 natifs et 13 de configuration/DNS, soit 262 tests. La recette v1.0.0 du 6 décembre 2026 en comptait 254. Les nouveaux tests comparent les deux encodeurs MTL ; Ruff contrôle les sources en CI. Tous les tests doivent passer avant un tag. Les mises à jour de l'installation en exploitation restent distinctes : arrêter les services concernés avant de changer leur code ou configuration ; vérifier le dépôt, récupérer les modifications et préparer les dépendances avec uv sync --locked. Ne pas modifier le lockfile sans examiner son diff.
 
 ## Test MCP
 
@@ -179,7 +179,7 @@ Actualiser le plugin si nécessaire pour découvrir sept outils dont enki_get_st
 
 ### Développement nocturne
 
-Conserver nabclockd actif en exploitation. Pour un essai local volontaire, un clic physique peut déclencher une dérogation native de réveil ; le code installé utilise sleep_wakeup_override et l'efface lorsque l'horaire rejoint l'état demandé. Pour des tests natifs isolés, l'administrateur peut temporairement arrêter nabclockd par SSH, tester wakeup via nc localhost 10543, puis rétablir le service et les horaires habituels. Ne pas laisser le service arrêté en exploitation. Les horaires personnalisés avant 03h00 utilisent le jour précédent. SSH administration par clé distincte ; clé applicative restreinte au Native Adapter en v1.0.0, sans opération de réveil/sommeil ni port Nabd exposé. Attention : les commandes de test peuvent produire du son, même de nuit.
+Conserver nabclockd actif en exploitation. Pour un essai local volontaire, un clic physique peut déclencher une dérogation native de réveil ; le code installé utilise sleep_wakeup_override et l'efface lorsque l'horaire rejoint l'état demandé. Pour des tests natifs isolés, l'administrateur peut temporairement arrêter nabclockd par SSH, tester wakeup via nc localhost 10543, puis rétablir le service et les horaires habituels. Ne pas laisser le service arrêté en exploitation. Les horaires personnalisés avant 03h00 utilisent le jour précédent. SSH administration par clé distincte ; clé applicative restreinte au Native Adapter, sans opération de réveil/sommeil ni port Nabd exposé. Attention : les commandes de test peuvent produire du son, même de nuit.
 
 ### Tests
 
@@ -195,7 +195,7 @@ Le second test est optionnel, silencieux, nécessite la SoundFont locale, FluidS
 
 Dans le realm enki, configurer Offline Session Idle à 90 jours, Offline Session Max Limited activé et Offline Session Max à 365 jours. Conserver Access Token Lifespan à 5 minutes, Revoke Refresh Token activé et Refresh Token Max Reuse à 0. Dans le client enki-chatgpt, configurer offline_access en Default et vérifier les rôles effectifs des utilisateurs (offline_access et enki:speak). Ne pas modifier le realm master. Vérifier la session offline après reconnexion.
 
-Créer les comptes familiaux sans rôle d'administration. Récupérer leurs UUID depuis Users > Details. Dans gateway/.env, remplacer ENKI_ALLOWED_SUB par ENKI_ALLOWED_SUBS (liste séparée par des virgules, sans chevrons). Garder les UUID et secrets hors Git. Redémarrer avec bash stop.sh puis bash start.sh --public. Depuis gateway, exécuter uv run --locked python -m unittest discover -s tests -v (170 tests Gateway/MCP).
+Créer les comptes familiaux sans rôle d'administration. Récupérer leurs UUID depuis Users > Details. Dans gateway/.env, remplacer ENKI_ALLOWED_SUB par ENKI_ALLOWED_SUBS (liste séparée par des virgules, sans chevrons). Garder les UUID et secrets hors Git. Redémarrer avec bash stop.sh puis bash start.sh --public. Depuis gateway, exécuter uv run --locked python -m unittest discover -s tests -v (178 tests Gateway/MCP).
 
 Révocation : retirer le rôle et révoquer les sessions du seul utilisateur concerné dans Keycloak. Pour un blocage des nouvelles invocations sans attendre l'expiration du JWT, retirer aussi son UUID du .env puis redémarrer. Préserver au moins une identité autorisée. Tester indépendamment le compte principal et le second compte ; ne pas confondre connexion SSO automatique avec connexion d'une seconde identité. Utiliser une session navigateur distincte si nécessaire.
 
@@ -263,7 +263,7 @@ Dans gateway/.env, configurer ENKI_NATIVE_STATE, ENKI_NATIVE_AUDIO et ENKI_NATIV
 bash status.sh
 ```
 
-Attendu : 170 tests Gateway/MCP et 71 tests adaptateur natif. Via l'identité SSH restreinte, soumettre une requête verified_audio invalide (jeton/empreinte invalides) : attendre rejected/invalid_request ; l'état doit rester consultable. Enki éveillé et idle, tester une parole courte et longue via MCP ; attendre completed avec « Audio integrity verified on Enki and native processing completed; not independent physical confirmation. ». Confirmer manuellement la restitution sonore. En administration, contrôler `sudo ls -la /dev/shm/enki-audio` après lecture : aucun audio résiduel. Ne jamais réessayer automatiquement un résultat unknown. Les chorégraphies combinées ne sont pas couvertes par cette recette. Ces contrôles ont réussi le 5 décembre 2026.
+Attendu : 178 tests Gateway/MCP et 71 tests adaptateur natif. Via l'identité SSH restreinte, soumettre une requête verified_audio invalide (jeton/empreinte invalides) : attendre rejected/invalid_request ; l'état doit rester consultable. Enki éveillé et idle, tester une parole courte et longue via MCP ; attendre completed avec « Audio integrity verified on Enki and native processing completed; not independent physical confirmation. ». Confirmer manuellement la restitution sonore. En administration, contrôler `sudo ls -la /dev/shm/enki-audio` après lecture : aucun audio résiduel. Ne jamais réessayer automatiquement un résultat unknown. Les chorégraphies combinées ne sont pas couvertes par cette recette. Ces contrôles ont réussi le 5 décembre 2026.
 
 ## Recette de l'expression synchronisée
 
@@ -393,7 +393,7 @@ sudo /etc/enki-firewall/rollback.sh
 
 Sur le Mac, examiner uniquement les métadonnées des répertoires : `find "${TMPDIR:-/tmp}" -maxdepth 1 -type d -name 'enki-private-*' -exec ls -lad {} \;`. Répertoire actif en 0700 et .owner.lock en 0600. Après arrêt normal il disparaît. Un orphelin du protocole marqué devient éligible lorsque toutes ses entrées datent d'au moins 900 secondes et est vérifié toutes les 60 secondes si la Gateway fonctionne. Examiner les anciens répertoires non marqués uniquement lorsque toutes les instances Gateway concernées sont arrêtées ; utiliser rmdir pour les répertoires vides, jamais de suppression récursive large. Ne pas rejouer les anciennes commandes. La purge RAM du Pi est déclenchée par requête, non périodique.
 
-Exécuter les suites Gateway et native (170 et 71 tests). Vérifier métadonnées publiques 200, routes administratives/internes 404, POST /mcp anonyme et bearer invalide 401 avec WWW-Authenticate. Vérifier l'absence de Server et Alt-Svc sur les réponses publiques testées. Utiliser le nom public réel et un réseau mobile distinct pour les contrôles externes. Confirmer manuellement la restitution uniquement avec Enki éveillé et idle ; un rejet pendant le sommeil est attendu. Voir l'architecture pour les risques résiduels.
+Exécuter les suites Gateway et native (178 et 71 tests). Vérifier métadonnées publiques 200, routes administratives/internes 404, POST /mcp anonyme et bearer invalide 401 avec WWW-Authenticate. Vérifier l'absence de Server et Alt-Svc sur les réponses publiques testées. Utiliser le nom public réel et un réseau mobile distinct pour les contrôles externes. Confirmer manuellement la restitution uniquement avec Enki éveillé et idle ; un rejet pendant le sommeil est attendu. Voir l'architecture pour les risques résiduels.
 
 ## Recette finale v1.0.0
 

@@ -62,7 +62,7 @@ def _vlq(value):
 def _track(events):
     data = bytearray()
     previous = 0
-    for tick, priority, event in sorted(events, key=lambda e: (e[0], e[1])):
+    for tick, _priority, event in sorted(events, key=lambda e: (e[0], e[1])):
         data.extend(_vlq(tick - previous))
         data.extend(event)
         previous = tick
@@ -113,7 +113,8 @@ def encode_music(composition):
             events.append((end, 1, bytes([0x80 | channel, pitch, 0])))
         for spans in intervals.values():
             spans.sort()
-            if any(a[1] > b[0] for a, b in zip(spans, spans[1:])):
+            # Compare adjacent intervals; the shifted list is one element shorter.
+            if any(a[1] > b[0] for a, b in zip(spans, spans[1:], strict=False)):
                 raise ValueError("Overlapping identical pitches on one track")
         chunks.append(_track(events))
     header = b"MThd" + struct.pack(">IHHH", 6, 1, len(chunks), PPQ)

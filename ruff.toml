@@ -1,0 +1,9 @@
+# The CI explicitly uses Python 3.7 for the standalone native adapter.
+target-version = "py312"
+
+[lint]
+select = ["F", "B"]
+
+[lint.flake8-bugbear]
+# FastAPI's dependency declarations intentionally use Depends as a default.
+extend-immutable-calls = ["fastapi.Depends"]

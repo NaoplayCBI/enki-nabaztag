@@ -5,7 +5,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-from private_spool import create_spool, close_spool, purge_orphans, MARKER, ORPHAN_GRACE
+from private_spool import create_spool, close_spool, purge_orphans, ORPHAN_GRACE
 
 
 class PrivateSpoolTests(unittest.TestCase):

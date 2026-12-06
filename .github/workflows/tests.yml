@@ -20,11 +20,16 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install uv
+      - name: Install pinned CI tools
         run: |
           python3 -m venv "$RUNNER_TEMP/enki-ci-tools"
-          "$RUNNER_TEMP/enki-ci-tools/bin/python" -m pip install uv==0.13.10
+          "$RUNNER_TEMP/enki-ci-tools/bin/python" -m pip install uv==0.13.10 ruff==0.11.13
           echo "$RUNNER_TEMP/enki-ci-tools/bin" >> "$GITHUB_PATH"
+
+      - name: Check Python source with Ruff
+        run: |
+          ruff check --target-version py312 gateway scripts
+          ruff check --target-version py37 native
 
       - name: Prepare locked Python environment
         working-directory: gateway

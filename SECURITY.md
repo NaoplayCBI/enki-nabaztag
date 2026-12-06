@@ -4,7 +4,7 @@ Enki controls a physical device in a household. Security and privacy take priori
 
 ## Supported scope
 
-Report issues affecting the current reference version (v1.0.0) or the current main branch. There is no guaranteed maintenance period for older versions. External projects and the operating systems retain their own maintenance policies.
+Report issues affecting the current reference version (v1.0.1) or the current main branch. There is no guaranteed maintenance period for older versions. External projects and the operating systems retain their own maintenance policies.
 
 ## Reporting vulnerabilities privately
 
@@ -27,7 +27,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md), [STARTUP.md](STARTUP.md) and [EXTERNAL_C
 
 ## Français
 
-Le périmètre de signalement est la version de référence v1.0.0 ou la branche main actuelle, sans engagement de maintenance des anciennes versions ni délai de réponse garanti.
+Le périmètre de signalement est la version de référence v1.0.1 ou la branche main actuelle, sans engagement de maintenance des anciennes versions ni délai de réponse garanti.
 
 Utiliser le [signalement privé des vulnérabilités](https://github.com/NaoplayCBI/enki-nabaztag/security/advisories) lorsqu'il est disponible. Sinon, demander au mainteneur un canal confidentiel sans publier de détails techniques. Indiquer version, composant, prérequis, impact et reproduction isolée. Ne jamais joindre de secrets, de données personnelles, de jetons, d'adresses réelles ou de détails exploitables dans une issue publique. Ne pas tester une installation domestique sans autorisation explicite.
 

@@ -245,7 +245,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.transport == "streamable-http":
         load_dotenv(BASE / ".env", override=False)
-        from mcp_auth import KeycloakVerifier, ISSUER, RESOURCE, allowed_subjects
+        from auth_config import allowed_subjects
+        from mcp_auth import KeycloakVerifier, ISSUER, RESOURCE
         try:
             subjects = allowed_subjects(os.getenv("ENKI_ALLOWED_SUB", ""),
                                         os.getenv("ENKI_ALLOWED_SUBS", ""))

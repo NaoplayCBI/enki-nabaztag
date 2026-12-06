@@ -41,7 +41,7 @@ La Gateway expose des capacités métier indépendantes du moteur vocal et des i
 
 Commencer par l'architecture pour comprendre le système, puis consulter le guide d'exploitation pour l'installer ou le démarrer. Voir aussi la [provenance des composants](EXTERNAL_COMPONENTS.md), l'[historique des versions](CHANGELOG.md), le [guide de contribution](CONTRIBUTING.md) et la [politique de sécurité](SECURITY.md).
 
-## Capacités — v1.0.0
+## Capacités — v1.0.1
 
 - Parole : synthèse vocale locale en français avec Kokoro, FFmpeg et FFprobe.
 - Musique : rendu local de compositions MIDI originales avec FluidSynth, 128 programmes General MIDI, accompagnement musical avant, pendant ou après la parole.
@@ -74,6 +74,8 @@ Dans un autre terminal, `bash status.sh` indique l'état des services et `bash s
 Ne pas exposer directement les services internes ou les interfaces du Raspberry Pi à Internet. L'OS historique du Pi est obsolète, le trafic audio LAN n'est pas chiffré et certaines interfaces historiques sont dépourvues d'authentification. Consulter la [politique de sécurité](SECURITY.md) et les [limites détaillées](ARCHITECTURE_FR.md).
 
 ## Qualification
+
+La v1.0.1 conserve les capacités publiques de la v1.0.0 et ajoute huit tests comparant les deux encodeurs MTL indépendants octet par octet. La suite automatisée compte désormais 262 tests (178 Gateway/MCP, 71 Native Adapter, 13 configuration/DNS), complétés par les contrôles Ruff en CI.
 
 L'implémentation sur laquelle repose la v1.0.0 a été qualifiée le 6 décembre 2026 sur l'infrastructure de référence :
 

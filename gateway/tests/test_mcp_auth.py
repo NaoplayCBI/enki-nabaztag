@@ -6,7 +6,8 @@ from unittest.mock import patch
 from cryptography.hazmat.primitives.asymmetric import rsa
 import jwt
 
-from mcp_auth import KeycloakVerifier, ISSUER, AUDIENCE, CLIENT, ROLE, allowed_subjects
+from auth_config import allowed_subjects
+from mcp_auth import KeycloakVerifier, ISSUER, AUDIENCE, CLIENT, ROLE
 
 SUBJECT = "11111111-1111-4111-8111-111111111111"
 
