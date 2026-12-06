@@ -2,7 +2,7 @@
 
 [English](STARTUP.md) | [Français](STARTUP_FR.md)
 
-Référence v0.9.0 du 6 décembre 2026 : configuration native intégrale qualifiée, sept processus supervisés avec DNS, 241 tests réussis et recette physique confirmée sur l'installation de référence. La distribution générique est un candidat à qualifier : elle comporte 13 nouveaux tests de déploiement, et les résultats historiques ne prouvent pas son fonctionnement de bout en bout. Ce guide suppose un PyNab fonctionnel et des composants externes déjà installés ; ce n'est pas un installateur complet sur machines vierges. Les recettes des jalons précédents sont conservées comme historique.
+Référence v0.9.0 du 6 décembre 2026 : configuration native intégrale qualifiée, sept processus supervisés avec DNS, 241 tests réussis et recette physique confirmée sur l'installation de référence. La distribution générique a réussi 254 tests automatisés (dont 13 nouveaux tests de déploiement) ; sa recette de bout en bout reste à effectuer. Ce guide suppose un PyNab fonctionnel et des composants externes déjà installés ; ce n'est pas un installateur complet sur machines vierges. Les recettes des jalons précédents sont conservées comme historique.
 
 ## Prérequis
 
@@ -56,17 +56,16 @@ Aucun listener Enki ne doit subsister. Identifier tout processus résiduel avant
 
 ## Tests et mise à jour du code
 
+Depuis la racine, sans arrêter Enki ni créer de configuration locale :
+
 ```bash
-cd ~/enki-nabaztag
-bash stop.sh
-git status --short
-git pull --ff-only
-cd gateway
-uv sync --locked
-uv run --locked python -m unittest discover -s tests -v
+bash test.sh
+# Option : bash test.sh -v
 ```
 
-Au jalon v0.9.0, 170 tests Gateway/MCP et 71 tests natifs ont réussi. Exécuter également depuis la racine `(cd native && python3 -m unittest discover -s tests -v)`. Les décomptes historiques ci-dessous ne sont pas les cibles de la version actuelle. Tous les tests doivent réussir avant chaque tag ; la suite inclut les tests de chronologie, de latéralité anatomique, de durée audio et d'expression. Vérifier les changements éventuels du lockfile avant commit. Les tests locaux nécessitent la configuration Gateway et sa clé, mais les tests automatisés de soumission ne sollicitent pas le lapin.
+Le script vérifie le lockfile, utilise l'environnement uv de la Gateway et copie uniquement les fichiers Python dans un répertoire temporaire privé. Il fournit une clé REST fictive et des adresses réservées aux exemples, sans charger .env, la clé réelle ou les variables Enki héritées. Les modes natifs sont désactivés dans cet environnement de test ; les tests dédiés les simulent. Aucun service de production n'est démarré ; les tests HTTP isolés utilisent des ports éphémères sur loopback. La copie temporaire est supprimée en fin de traitement normal, même en cas d'échec des tests.
+
+La recette automatisée du 6 décembre 2026 compte 170 tests Gateway/MCP, 71 natifs et 13 de configuration/DNS, soit 254 réussis. Tous les tests doivent passer avant un tag. Les mises à jour de l'installation en exploitation restent distinctes : arrêter les services concernés avant de changer leur code ou configuration ; vérifier le dépôt, récupérer les modifications et préparer les dépendances avec uv sync --locked. Ne pas modifier le lockfile sans examiner son diff.
 
 ## Test MCP
 
@@ -406,12 +405,4 @@ Exécuter les suites Gateway et native (170 et 71 tests en v0.9.0 ; 169 et 71 au
 
 ## Qualification de la distribution générique
 
-Avant toute publication, exécuter les suites hors matériel depuis gateway :
-
-```bash
-uv lock --check
-uv run --locked python -m unittest discover -s tests
-uv run --locked python -m unittest discover -s ../scripts/tests
-```
-
-Depuis la racine : `(cd native && python3 -m unittest discover -s tests)`. Cibles : 170 tests Gateway/MCP, 71 natifs et 13 de configuration/DNS (254 attendus, non encore confirmés pour cette distribution). Les tests de configuration n'effectuent ni requête DNS réelle ni commande physique. Valider aussi les configurations Caddy, les trois modes de démarrage, les métadonnées OAuth, l'absence de DNS Updater avec --public seul, et le comportement lecture seule/écriture simulée avant tout accès réel. Une recette physique et les contrôles d'exposition restent nécessaires.
+Les trois suites ont été exécutées séparément le 6 décembre 2026 sur macOS : 254 tests réussis. Utiliser désormais `bash test.sh` pour les reproduire sans matériel. Le nouveau script de lancement doit lui-même être vérifié. La qualification de bout en bout reste distincte : configurations Caddy, démarrage local/OAuth/HTTPS, métadonnées OAuth, absence de DNS Updater avec --public seul, contrôle des modes DNS facultatifs, recette physique et contrôles d'exposition. Aucun changement DNS réel n'est requis pour les tests automatisés.

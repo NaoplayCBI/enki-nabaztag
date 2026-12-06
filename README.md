@@ -43,7 +43,7 @@ Start with the architecture to understand the system, then consult the operation
 
 ## Project status — v0.9.0 Reliability distribution
 
-This independent distribution is a qualification candidate. The 241 automated tests and physical acceptance results below refer to the reference installation. The generic domain and DNS configuration adds a suite of 13 tests to be run before publication.
+Independent distribution: 254 automated tests passed on December 6, 2026 (170 Gateway/MCP, 71 Native Adapter, 13 configuration/DNS). The physical acceptance results below refer to the reference installation; end-to-end acceptance of the generic deployment remains outstanding.
 
 - Local French speech synthesis with Kokoro, FFmpeg and FFprobe; maximum 2,000 characters and 240 seconds of audio.
 - Six physical REST/MCP capabilities: speech, LEDs, ears, silent animation, synchronized expression and original music; a seventh MCP tool reads state without physical action.
@@ -55,6 +55,16 @@ This independent distribution is a qualification candidate. The 241 automated te
 - MCP discovery and invocation from ChatGPT validated; message reformulation and remote physical playback confirmed by the user on December 1, 2026.
 
 Command status does not guarantee that anyone heard the message. The project implements neither household listening nor microphone access.
+
+## Hardware-independent tests
+
+From the repository root, with uv and Python 3.12:
+
+```bash
+bash test.sh
+```
+
+All three suites use a temporary copy of Python files only and a synthetic key, without loading personal configuration or starting services. A few HTTP tests use an ephemeral loopback port. The lockfile is checked first.
 
 ## Musicality (v0.7.0)
 

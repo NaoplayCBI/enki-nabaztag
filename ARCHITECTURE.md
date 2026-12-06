@@ -2,7 +2,7 @@
 
 [English](ARCHITECTURE.md) | [Français](ARCHITECTURE_FR.md)
 
-Reference: v0.9.0 — Reliability, final acceptance on December 6, 2026 (241 automated tests passed on the reference installation). The generic distribution adds deployment configuration requiring qualification; its 13 new tests are not included in the historical result. The following sections describe the distribution code; dated acceptance sections preserve historical evidence.
+Reference: v0.9.0 — Reliability, final acceptance on December 6, 2026 (241 automated tests passed on the reference installation). The generic distribution subsequently passed 254 automated tests (including 13 configuration/DNS tests); end-to-end acceptance of its deployment remains outstanding. The following sections describe the distribution code; dated acceptance sections preserve historical evidence.
 
 ## 1. Overall architecture
 
@@ -266,10 +266,11 @@ One newline-terminated UTF-8 JSON request (32 KiB maximum), one JSON response on
 ```text
 Enki/
 ├── README*.md, ARCHITECTURE*.md, STARTUP*.md
-├── start.sh, status.sh, stop.sh
+├── start.sh, status.sh, stop.sh, test.sh
 ├── scripts/
 │   ├── supervise.py
 │   ├── deployment_config.py
+│   ├── run_tests.py
 │   ├── dns_updater.py
 │   ├── test_music_instruments.py
 │   └── tests/

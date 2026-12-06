@@ -43,7 +43,7 @@ Commencer par l'architecture pour comprendre le système, puis consulter le guid
 
 ## État du projet — distribution de v0.9.0 Reliability
 
-Cette distribution indépendante est en cours de qualification. Les 241 tests et les recettes physiques décrits ci-dessous concernent l'installation de référence. La configuration générique du domaine et du DNS ajoute une suite de 13 tests à exécuter avant publication.
+Distribution indépendante : 254 tests automatisés réussis le 6 décembre 2026 (170 Gateway/MCP, 71 Native Adapter, 13 configuration/DNS). Les recettes physiques ci-dessous concernent l'installation de référence ; la recette de bout en bout de la configuration générique reste à effectuer.
 
 - Synthèse vocale locale en français avec Kokoro, FFmpeg et FFprobe ; 2 000 caractères maximum, 240 secondes audio maximum.
 - Six capacités physiques REST/MCP : parole, LED, oreilles, animation silencieuse, expression synchronisée et musique originale ; un septième outil MCP consulte l'état sans action physique.
@@ -55,6 +55,16 @@ Cette distribution indépendante est en cours de qualification. Les 241 tests et
 - Découverte et invocation du MCP depuis ChatGPT validées ; reformulation et restitution physique distante validées le 1er décembre 2026 par l'utilisateur.
 
 Le statut d'une commande ne garantit pas que le message a été entendu. Le projet ne met en œuvre ni écoute du foyer ni accès au microphone.
+
+## Tests sans matériel
+
+Depuis la racine du dépôt, avec uv et Python 3.12 :
+
+```bash
+bash test.sh
+```
+
+Les trois suites utilisent une copie temporaire des seuls fichiers Python et une clé fictive, sans charger la configuration personnelle ni démarrer de service. Quelques tests HTTP ouvrent un port local éphémère. Le lockfile est vérifié avant les tests.
 
 ## Musicality (v0.7.0)
 

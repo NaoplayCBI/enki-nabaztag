@@ -2,7 +2,7 @@
 
 [English](STARTUP.md) | [Français](STARTUP_FR.md)
 
-v0.9.0 reference as of December 6, 2026: full native configuration qualified, seven supervised processes with DNS, 241 passing tests and confirmed physical acceptance on the reference installation. The generic distribution is a qualification candidate: it has 13 new deployment tests, and historical results do not prove its end-to-end operation. This guide assumes working PyNab and installed external components; it is not a turnkey clean-machine installer. Earlier milestone acceptance is retained as history.
+v0.9.0 reference as of December 6, 2026: full native configuration qualified, seven supervised processes with DNS, 241 passing tests and confirmed physical acceptance on the reference installation. The generic distribution passed 254 automated tests (including 13 new deployment tests); its end-to-end acceptance remains outstanding. This guide assumes working PyNab and installed external components; it is not a turnkey clean-machine installer. Earlier milestone acceptance is retained as history.
 
 ## Prerequisites
 
@@ -56,17 +56,16 @@ No Enki listener should remain. Identify any remaining process before stopping i
 
 ## Tests and code updates
 
+From the repository root, without stopping Enki or creating local configuration:
+
 ```bash
-cd ~/enki-nabaztag
-bash stop.sh
-git status --short
-git pull --ff-only
-cd gateway
-uv sync --locked
-uv run --locked python -m unittest discover -s tests -v
+bash test.sh
+# Optional: bash test.sh -v
 ```
 
-At the v0.9.0 milestone, 170 Gateway/MCP and 71 native tests passed. Also run from the root `(cd native && python3 -m unittest discover -s tests -v)`. Historical counts below are not current acceptance targets. All tests must pass before every tag; the suite includes timeline, anatomical laterality, audio duration and expression tests. Check any lockfile changes before committing. Local tests require Gateway configuration and its key, but automated submission tests do not contact the rabbit.
+The script checks the lockfile, uses the Gateway uv environment and copies only Python files to a private temporary directory. It supplies a synthetic REST key and documentation-only addresses, without loading .env, the actual key or inherited Enki environment variables. Native flags are disabled in this test environment; dedicated tests simulate them. No production service is started; isolated HTTP tests use ephemeral loopback ports. The temporary copy is removed on normal exit, including when tests fail.
+
+The December 6, 2026 automated acceptance comprises 170 Gateway/MCP, 71 native and 13 configuration/DNS tests, 254 passed in total. All tests must pass before a tag. Updating the running installation remains a separate operation: stop the affected services before changing their code or configuration, check the repository, fetch the changes and prepare dependencies with uv sync --locked. Inspect any lockfile diff before committing.
 
 ## MCP testing
 
@@ -406,12 +405,4 @@ December 6, 2026: targeted resilience and operations review, HTTP 200 health che
 
 ## Generic distribution qualification
 
-Before publication, run the hardware-independent suites from gateway:
-
-```bash
-uv lock --check
-uv run --locked python -m unittest discover -s tests
-uv run --locked python -m unittest discover -s ../scripts/tests
-```
-
-From the repository root: `(cd native && python3 -m unittest discover -s tests)`. Targets: 170 Gateway/MCP, 71 native and 13 configuration/DNS tests (254 expected, not yet confirmed for this distribution). The configuration tests make no real DNS request or physical command. Also validate Caddy configurations, all three startup modes, OAuth metadata, absence of the DNS Updater with --public alone, and mocked read-only/write behavior before any real DNS access. Physical acceptance and exposure checks remain necessary.
+All three suites were run separately on macOS on December 6, 2026: 254 tests passed. Use `bash test.sh` to reproduce them without hardware. The new test runner itself must be verified. End-to-end acceptance remains separate: Caddy configuration, local/OAuth/HTTPS startup, OAuth metadata, absence of the DNS Updater with --public alone, optional DNS modes, physical acceptance and exposure checks. Automated tests require no real DNS changes.

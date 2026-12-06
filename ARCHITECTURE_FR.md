@@ -2,7 +2,7 @@
 
 [English](ARCHITECTURE.md) | [Français](ARCHITECTURE_FR.md)
 
-Référence : v0.9.0 — Reliability, recette finale du 6 décembre 2026 (241 tests automatisés réussis sur l'installation de référence). La distribution générique ajoute une configuration de déploiement à qualifier ; ses 13 nouveaux tests ne sont pas inclus dans le résultat historique. Les sections suivantes décrivent le code de la distribution, et les recettes datées conservent les preuves historiques.
+Référence : v0.9.0 — Reliability, recette finale du 6 décembre 2026 (241 tests automatisés réussis sur l'installation de référence). La distribution générique a ensuite réussi 254 tests automatisés (dont 13 de configuration/DNS) ; la recette de bout en bout de son déploiement reste à effectuer. Les sections suivantes décrivent le code de la distribution, et les recettes datées conservent les preuves historiques.
 
 ## 1. Architecture générale
 
@@ -266,10 +266,11 @@ Une requête JSON UTF-8 terminée par un saut de ligne (32 Kio maximum), une ré
 ```text
 Enki/
 ├── README*.md, ARCHITECTURE*.md, STARTUP*.md
-├── start.sh, status.sh, stop.sh
+├── start.sh, status.sh, stop.sh, test.sh
 ├── scripts/
 │   ├── supervise.py
 │   ├── deployment_config.py
+│   ├── run_tests.py
 │   ├── dns_updater.py
 │   ├── test_music_instruments.py
 │   └── tests/
