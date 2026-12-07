@@ -50,6 +50,7 @@ The Gateway exposes domain capabilities independently of the speech engine and N
 |---|---|---|
 | Software architecture, components, interfaces, call flows, security and limitations | [ARCHITECTURE.md](ARCHITECTURE.md) | [ARCHITECTURE_FR.md](ARCHITECTURE_FR.md) |
 | Prerequisites, local configuration, startup, shutdown, tests and public-mode operations | [STARTUP.md](STARTUP.md) | [STARTUP_FR.md](STARTUP_FR.md) |
+| Acceptance records and validation limits | [ACCEPTANCE.md](ACCEPTANCE.md) | [ACCEPTANCE_FR.md](ACCEPTANCE_FR.md) |
 | Gateway and MCP adapter | [gateway/README.md](gateway/README.md) | [gateway/README_FR.md](gateway/README_FR.md) |
 | External component provenance | [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md) | [EXTERNAL_COMPONENTS_FR.md](EXTERNAL_COMPONENTS_FR.md) |
 | Third-party licenses and attribution | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | [THIRD_PARTY_NOTICES_FR.md](THIRD_PARTY_NOTICES_FR.md) |
@@ -69,6 +70,8 @@ Start with the architecture to understand the system, then consult the operation
 These capabilities are exposed through an authenticated REST API and seven MCP tools. Physical commands require an awake, idle Nabaztag; PyNab retains control of its sleep schedule.
 
 ## Installation and operations
+
+[Local quick start: clone Enki and play your first “Bonjour”](STARTUP.md#local).
 
 The reference configuration uses an Apple Silicon Mac for local services and a Raspberry Pi with a TagTagTag board and PyNab for the Nabaztag. External components are installed separately. Consult the [operations guide](STARTUP.md) and [component inventory](EXTERNAL_COMPONENTS.md) for prerequisites, qualified versions, local configuration and native adapter installation.
 
@@ -102,7 +105,7 @@ The implementation underlying v1.0.0 was qualified on December 6, 2026 on the re
 - Public-mode startup without DNS monitoring, MCP access from ChatGPT and confirmed physical playback of speech, music and synchronized expression.
 - Empty post-playback RAM spool, 19 HTTPS checks passed from the Mac and four additional checks on a mobile network.
 
-This targeted acceptance is not a clean-machine qualification or a comprehensive security audit.
+[Acceptance record](ACCEPTANCE.md).
 
 To reproduce the hardware-independent tests, with uv and Python 3.12, run from the repository root:
 

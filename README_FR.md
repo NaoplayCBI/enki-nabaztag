@@ -50,6 +50,7 @@ La Gateway expose des capacités métier indépendantes du moteur vocal et des i
 |---|---|---|
 | Architecture logicielle, composants, interfaces, cinématique des appels, sécurité et limites | [ARCHITECTURE_FR.md](ARCHITECTURE_FR.md) | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Prérequis, configuration locale, démarrage, arrêt, tests et exploitation du mode public | [STARTUP_FR.md](STARTUP_FR.md) | [STARTUP.md](STARTUP.md) |
+| Journal de recette et limites de validation | [ACCEPTANCE_FR.md](ACCEPTANCE_FR.md) | [ACCEPTANCE.md](ACCEPTANCE.md) |
 | Gateway et adaptateur MCP | [gateway/README_FR.md](gateway/README_FR.md) | [gateway/README.md](gateway/README.md) |
 | Provenance des composants externes | [EXTERNAL_COMPONENTS_FR.md](EXTERNAL_COMPONENTS_FR.md) | [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md) |
 | Licences et attribution des composants tiers | [THIRD_PARTY_NOTICES_FR.md](THIRD_PARTY_NOTICES_FR.md) | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
@@ -69,6 +70,8 @@ Commencer par l'architecture pour comprendre le système, puis consulter le guid
 Ces capacités sont exposées par une API REST authentifiée et sept outils MCP. Les commandes physiques nécessitent un Nabaztag éveillé et au repos ; son cycle de sommeil reste géré par PyNab.
 
 ## Installation et exploitation
+
+[Du clone au premier « Bonjour » en mode local](STARTUP_FR.md#local).
 
 La configuration de référence utilise un Mac Apple Silicon pour les services locaux et un Raspberry Pi avec une carte TagTagTag et PyNab pour le Nabaztag. Les composants externes sont installés séparément. Consulter le [guide d'exploitation](STARTUP_FR.md) et l'[inventaire des composants](EXTERNAL_COMPONENTS_FR.md) pour les prérequis, versions qualifiées, paramètres locaux et installation de l'adaptateur natif.
 
@@ -102,7 +105,7 @@ L'implémentation sur laquelle repose la v1.0.0 a été qualifiée le 6 décembr
 - Démarrage en mode public sans surveillance DNS, connexion MCP depuis ChatGPT et restitution physique confirmée pour la parole, la musique et l'expression synchronisée.
 - Répertoire RAM vide après lecture, 19 contrôles HTTPS réussis depuis le Mac et quatre contrôles complémentaires sur réseau mobile.
 
-Cette recette ciblée ne constitue ni une installation qualifiée sur machines vierges ni un audit de sécurité exhaustif.
+[Journal de recette](ACCEPTANCE_FR.md).
 
 Pour reproduire les tests sans matériel, avec uv et Python 3.12 depuis la racine :
 

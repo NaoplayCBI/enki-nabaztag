@@ -2,206 +2,44 @@
 
 [English](STARTUP.md) | [Français](STARTUP_FR.md)
 
-v1.0.1: 262 automated tests, including eight new MTL parity tests. The underlying v1.0.0 passed 254 tests and remote MCP physical acceptance with the full native configuration and public mode on the reference infrastructure on December 6, 2026. This guide assumes working PyNab and installed external components; it is not a turnkey clean-machine installer.
+<a id="local"></a>
+
+## Local quick start: first spoken message
+
+On the home-network Mac, clone the source.
+
+```bash
+git clone https://github.com/NaoplayCBI/enki-nabaztag.git
+cd enki-nabaztag
+```
+
+1. [Provision the Pi](#pi) with working PyNab, the restricted SSH adapter and its audio spool.
+2. [Prepare the Mac](#mac), including Kokoro, its French voice, FFmpeg and the local Gateway configuration.
+3. Run `bash start.sh` from the repository root and leave it running. In another terminal at the same root, check `http://127.0.0.1:8000/v1/health`. With the rabbit awake, idle and commands enabled, send one request:
+
+```bash
+curl --fail-with-body -sS http://127.0.0.1:8000/v1/speech \
+  -H "Authorization: Bearer $(cat gateway/.api-key)" \
+  -H 'Content-Type: application/json' \
+  -d '{"text":"Bonjour"}'
+```
+
+Listen for “Bonjour”. If the result is unknown, check the rabbit before sending another command. Stop local services with `bash stop.sh`.
 
 ## Prerequisites
 
-Mac on the home network, Enki powered on for physical commands, reserved LAN IPv4 addresses, uv and Python 3.12 (qualified 3.12.16), FFmpeg and FFprobe, FluidSynth and General MIDI SoundFont for music, Kokoro-FastAPI and its preinstalled models. On the Pi: existing PyNab (reference v1.0.2, see [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md)), local Nabd on 10543, NabWeb on 80, restricted SSH and native adapter (qualified Python 3.7.3). For OAuth: Keycloak, Java and PostgreSQL 17 installed, enki realm, authorized user, enki:speak role. In public mode: configured confidential OAuth client (e.g. enki-chatgpt), PKCE S256, MFA, public issuer and audience, Caddy, DNS A record and TCP NAT from 443 to 8443. PostgreSQL secret stored in Keychain (service Enki-Keycloak-PostgreSQL, account keycloak). ENKI_CADDY_BIND is the Mac's reserved LAN address. See [ARCHITECTURE.md](ARCHITECTURE.md).
-
-Local configuration in gateway/.env (see .env.example), REST key in gateway/.api-key. Never commit them. ENKI_ALLOWED_SUBS contains comma-separated authorized UUIDs; ENKI_ALLOWED_SUB remains supported for a single identity. Never configure both simultaneously. ENKI_HOME_GATEWAY_MAC contains the home router MAC address. For the optional DNS Updater, the Gandi token is stored in macOS Keychain (service Enki-Gandi-LiveDNS, account enki). Do not include secrets in arguments or logs that will be shared.
-
-Reference external component revisions and digests are recorded in [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md). Consult it before preparing Kokoro or the SoundFont; Kokoro's upstream lockfile is not a qualified reproduction of the reference environment.
-
-## Prepare local configuration
-
-Copy `gateway/.env.example` to `gateway/.env` only if it does not exist. Replace ENKI_URL and AUDIO_URL with reserved private IPv4 HTTP origins for the Pi (8080) and Mac (8765); NabWeb is queried on 80 using the host of ENKI_URL. All seven native flags are on in the template, off in code by default when absent. Install the Native Adapter before startup (see its dedicated section). Create a random REST key in gateway/.api-key with mode 0600, without overwriting an existing key; protect .env with 0600 too. From gateway run `uv sync --locked --managed-python --python 3.12.16` for the qualified environment. Keep Kokoro-FastAPI and its environment separate; the external startup script must be present. Install the SoundFont described below for music. Public mode requires an explicit deployment hostname and OAuth client; Gandi is not required (see Public-mode operations).
-
-## Startup
-
-The launch scripts use uv in the Gateway environment; they do not themselves guarantee locked dependencies. Prepare the environment with uv sync --locked, then check git status after startup. For verified audio, the origin configured in /opt/enki-adapter/audio-origin must match AUDIO_URL exactly.
-
-From the repository root:
-
-| Command | Services |
+| Required for | Components |
 |---|---|
-| `bash start.sh` | Kokoro and Gateway |
-| `bash start.sh --oauth` | + PostgreSQL, production Keycloak and MCP HTTP |
-| `bash start.sh --oauth --dns` | + DNS Updater, read-only |
-| `bash start.sh --oauth --dns-apply` | + DNS Updater, conditional writes |
-| `bash start.sh --public` | Six services: OAuth + Caddy HTTPS, no DNS Updater |
-| `bash start.sh --public --dns` | Seven services, read-only Gandi DNS |
-| `bash start.sh --public --dns-apply` | Seven services, conditional Gandi DNS writes |
+| Local speech | Mac and Pi with reserved LAN IPv4 addresses. PyNab v1.0.2 on the reference Pi, Nabd on 10543, NabWeb on 80, restricted SSH adapter (Python 3.7.3). On the Mac, uv, Python 3.12.16, FFmpeg, FFprobe, Kokoro-FastAPI, model and voice. |
+| Music | FluidSynth and a General MIDI SoundFont. |
+| OAuth | Keycloak, Java, PostgreSQL 17, `enki` realm, authorized user and `enki:speak` role. Store the database secret in Keychain (service `Enki-Keycloak-PostgreSQL`, account `keycloak`). |
+| Public access | Confidential client, PKCE S256, MFA, public issuer and audience, Caddy, DNS A record and TCP forwarding 443 → 8443. Set `ENKI_CADDY_BIND` to the Mac’s reserved LAN address. |
 
-DNS options are mutually exclusive. Startup remains deliberate. The supervisor waits for HTTP responses from Kokoro, Gateway and, if requested, Keycloak and MCP; the DNS Updater is a monitoring process without a blocking readiness check. It rejects a second supervisor. The ready state guarantees neither physical playback nor DNS success, HTTPS availability or certificate availability.
+<a id="pi"></a>
 
-The supervisor isolates the Kokoro Python environment from the Gateway environment and sets API_LOG_LEVEL=WARNING, HF_HUB_OFFLINE=1 and HF_HUB_DISABLE_TELEMETRY=1 for Kokoro. Models must already be present. Updating models must be deliberate, with integrity and provenance checks; do not change expected hashes just to suppress a warning. Hub offline mode does not prohibit all outbound traffic.
+## 1. Prepare the Raspberry Pi
 
-## Status and shutdown
-
-In another terminal:
-
-```bash
-cd ~/enki-nabaztag
-bash status.sh
-bash stop.sh
-```
-
-Status indicates processes, not their continuous health. Ctrl+C in the supervisor terminal also stops the services. The supervisor sends SIGTERM and then SIGKILL to remaining process groups after the shutdown timeout. PostgreSQL is shut down cleanly after its dependants (SIGINT). Inspector is independent.
-
-Check after shutdown:
-
-```bash
-lsof -nP -iTCP:8000 -iTCP:8001 -iTCP:8081 -iTCP:8880 -iTCP:8765 -iTCP:5432 -iTCP:8443 -sTCP:LISTEN
-```
-
-No Enki listener should remain. Identify any remaining process before stopping it.
-
-## Tests and code updates
-
-From the repository root, without stopping Enki or creating local configuration:
-
-```bash
-bash test.sh
-# Optional: bash test.sh -v
-```
-
-The script checks the lockfile, uses the Gateway uv environment and copies only Python files to a private temporary directory. It supplies a synthetic REST key and documentation-only addresses, without loading .env, the actual key or inherited Enki environment variables. Native flags are disabled in this test environment; dedicated tests simulate them. No production service is started; isolated HTTP tests use ephemeral loopback ports. The temporary copy is removed on normal exit, including when tests fail.
-
-The v1.0.1 suite comprises 178 Gateway/MCP, 71 native and 13 configuration/DNS tests, 262 in total. The December 6, 2026 v1.0.0 acceptance comprised 254 tests. The new tests compare both MTL encoders; Ruff checks the source in CI. All tests must pass before a tag. Updating the running installation remains a separate operation: stop the affected services before changing their code or configuration, check the repository, fetch the changes and prepare dependencies with uv sync --locked. Inspect any lockfile diff before committing.
-
-## MCP testing
-
-To reproduce the historical local test, use separate local OAuth settings (appropriate issuer, audience, client and frontend URL). Do not modify the live public configuration. In local HTTP mode, start with --oauth. Start Inspector separately:
-
-```bash
-npx -y @modelcontextprotocol/inspector@latest
-```
-
-Streamable HTTP transport, URL http://127.0.0.1:8001/mcp, OAuth client enki-inspector (public, no secret), scope openid, local redirect http://127.0.0.1:6274/oauth/callback. Use the dedicated user, not the Keycloak administrator. Clear Inspector's OAuth state and reauthenticate if needed. Never share tokens.
-
-Verify discovery of all seven tools: enki_get_state (read-only), enki_speak (short sentence, then over 1,000 characters up to 2,000), enki_set_leds, enki_move_ears, enki_animate, enki_play_music (original composition with optional choreography), enki_express (speech with music and/or animation). Invoke physical commands only on request, with Enki awake and idle, respecting the lock and rate limit. Left/right refer to Enki's own anatomy. Check the end of animations and the return to idle. Test authentication failures using local test procedures. Verify actual speech.
-
-In stdio mode, start only the required services; the MCP client launches its own process: `uv --directory /path/to/enki-nabaztag/gateway run --locked python mcp_server.py`. This local mode does not use OAuth.
-
-## REST testing
-
-Swagger: http://127.0.0.1:8000/docs (Authorize with the local key). Do not publish screenshots containing the key.
-
-- completed: correlated native completion; for verified audio the detail also attests integrity verification. No independent physical confirmation.
-- submitted: positive legacy NabBlockly response, not physical confirmation.
-- rejected, failed, canceled, expired: native execution outcomes; no cancellation tool exposed.
-- unknown: the command may have executed; do not retry automatically.
-- HTTP 502 with failed detail: identified failure before possible submission.
-- HTTP 409: known non-idle state; HTTP 429: concurrency or rate limiting; HTTP 503: disabled or unknown/unreachable state.
-
-The six physical POST endpoints are /v1/speech, /v1/leds, /v1/ears, /v1/animate, /v1/music and /v1/express. GET /v1/state and /v1/diagnostics require authentication; /v1/live and /v1/health are local and do not require a key. Health may return HTTP 200 with status degraded. Also test validation 422, lock 429 and disabling 503. Other HTTP errors (particularly authentication and validation) retain their meaning. MCP converts non-200 REST responses into generic errors; some transport and decoding errors become unknown (sometimes without message_id). Not every malformed response shape is covered.
-
-## DNS Updater (Gandi, optional)
-
-Set ENKI_DNS_ZONE and ENKI_DNS_RECORD (zone and relative non-apex name) in gateway/.env. They must identify an existing single-value A record; if ENKI_PUBLIC_HOST is set, the hostnames must match. ENKI_HOME_GATEWAY_MAC and the Keychain token are required. Launch this service only if Gandi is your DNS provider.
-
-Standalone mode must not run alongside the supervised watcher. From gateway/:
-
-```bash
-uv run --locked python ../scripts/dns_updater.py
-```
-
-Read-only. To verify rejection of an unknown router, even in write mode:
-
-```bash
-ENKI_HOME_GATEWAY_MAC=00:00:00:00:00:00 uv run --locked python ../scripts/dns_updater.py --apply
-```
-
-Expected: DNS skipped. On the recognized network, --apply permits a write only if the public IPv4 address differs. --watch repeats every 300 seconds. The script preserves the TTL and checks Gandi's response after writing. Actual writing following a real IP change has not yet been validated. Do not artificially trigger a DNS change. MAC addresses and routes do not provide cryptographic authentication and cannot detect every VPN. Process status alone is insufficient: read DNS messages.
-
-## Local disable switch
-
-```bash
-touch ~/enki-nabaztag/gateway/.speech-disabled
-```
-
-Blocks new commands and new audio downloads. Does not guarantee interruption of playback already underway. Deliberate reactivation: `rm ~/enki-nabaztag/gateway/.speech-disabled`.
-
-Private audio files, Enki source IP and random token valid for 600 seconds, automatic cleanup during normal operation. One command at a time; five-second interval after a definite native outcome. Uncertain outcomes add a conservative reservation (see architecture timeouts). Legacy mode reserves at least nominal duration. Abrupt shutdown may leave temporary files; marked orphan directories are cleaned by the running Gateway as described below.
-
-## Troubleshooting
-
-- Kokoro: check models are present and port 8880; exceptions may contain sensitive data, so review logs before sharing.
-- Gateway: port 8000, local configuration and integrated audio server on 8765. Do not run a legacy audio server in parallel.
-- OAuth: port 8081, MCP 8001, issuer, audience, client, subject and role; previously issued tokens may remain valid until expiry.
-- Speech/music: check /v1/health, idle state, audio address and Pi root-owned origin, SSH key/known_hosts, RAM spool, FFprobe, FluidSynth and SoundFont. Verified audio SSH invocation timeout is audio duration +70 s, excluding lock wait; legacy NabBlockly read timeout is nominal duration +30 s. Never retry unknown automatically.
-- DNS: check home network, local MAC, routes and Keychain without disclosing credentials.
-
-## Public-mode operations
-
-**Hostname configuration.** Set the following values in gateway/.env, replacing the example hostname with a DNS name you control and its public A record. Configure the Keycloak enki realm (public frontend URL), confidential client, audience, allowed redirects and MFA consistently. The supervisor checks URL consistency and passes the hostname to Caddy. The --public mode alone does not use Gandi or ipify.
-
-```dotenv
-ENKI_PUBLIC_HOST=enki.example.net
-ENKI_OAUTH_ISSUER=https://enki.example.net/realms/enki
-ENKI_MCP_RESOURCE=https://enki.example.net/mcp
-ENKI_OAUTH_AUDIENCE=https://enki.example.net/mcp
-ENKI_OAUTH_CLIENT=enki-chatgpt
-# Fill in actual values locally:
-ENKI_CADDY_BIND=
-ENKI_HOME_GATEWAY_MAC=
-# Only for --dns / --dns-apply:
-# ENKI_DNS_ZONE=example.net
-# ENKI_DNS_RECORD=enki
-```
-
-The public hostname must be an ASCII DNS name with no port, path or wildcard; OAuth URLs must match exactly. Caddy binds only to the reserved LAN IPv4 of the Mac; HTTP/1.1 and HTTP/2, no HTTP/3, and Server header removal. Check the public OIDC discovery metadata before connecting clients. Do not expose administrative interfaces. Without the DNS Updater, home-network verification relies on the physical route, gateway MAC and reserved local address; Gandi/ipify route checks are reserved for DNS operations.
-
-The home router forwards only TCP 443 to port 8443 on the reserved Mac. Caddy uses TLS-ALPN-01 and renews the certificate automatically when the service and network are available. Do not open port 80 or internal ports. The supervisor checks the home network before and during public mode; this check is not a cryptographic guarantee. In an incident, disable the NAT rule and stop the supervisor. Do not let another service listen on port 8443 while the NAT rule is active.
-
-ChatGPT: public HTTPS MCP server, preregistered OAuth client enki-chatgpt, client_secret_post, exact callback https://chatgpt.com/connector_platform_oauth_redirect, scope openid, additional OIDC disabled. See Authorized identities and OAuth sessions below for offline_access configuration. Do not publish or share the plugin. Refresh tools after MCP changes. The client composes messages and submits text, original music and/or a LED/ear timeline depending on the tool; no arbitrary external files. No microphone access is added. From an external network, check MCP/OIDC metadata (200), anonymous MCP access (401), administrative and internal API routes (404). Test verbatim playback, reformulation, recipient handling and absence of unsolicited invocation. Never automatically retry an unknown result.
-
-The external tests performed do not constitute an exhaustive audit. Actual certificate renewal and a DNS write following an IP change remain to be tested.
-
-See [ARCHITECTURE.md](ARCHITECTURE.md).
-
-## Music rendering prerequisites and tests
-
-Install FluidSynth with brew install fluid-synth. Place FluidR3_GM.sf2 and its license in music/soundfonts/ at the repository root (outside Git). Check fluidsynth --version. FFmpeg and FFprobe remain required. No new service needs to be started. From gateway, run uv run --locked python -m unittest discover -s tests -v. Restart in the usual mode (bash stop.sh followed by bash start.sh --public, or --public --dns / --public --dns-apply if desired). In local Swagger, test /v1/music and then /v1/express with music (intro/background/outro) and musical_animation. Check 401 without a key, 422 for an invalid composition, ear limits and absence of speech regressions. Refresh the Enki plugin tools in ChatGPT and check discovery of seven MCP tools, then test an original composition and a remote musical expression. Do not automatically retry commands with unknown status.
-
-## State and availability tests
-
-The supervisor uses /v1/live for Gateway startup; /v1/health checks dependencies without blocking startup when the rabbit is unavailable. Query the four endpoints separately from the Mac:
-
-```bash
-curl -sS --max-time 15 http://127.0.0.1:8000/v1/live
-curl -sS --max-time 30 http://127.0.0.1:8000/v1/health
-curl -sS --max-time 30 http://127.0.0.1:8000/v1/state -H "Authorization: Bearer $(cat gateway/.api-key)"
-curl -sS --max-time 15 http://127.0.0.1:8000/v1/diagnostics -H "Authorization: Bearer $(cat gateway/.api-key)"
-```
-
-Refresh the plugin if needed to discover seven tools including enki_get_state. Test idle and asleep: physical commands are rejected outside idle (409) or when state is unknown (503). State queries remain available. Do not retry automatically.
-
-### Night-time development
-
-Keep nabclockd running in normal operation. For a deliberate local test, a physical button click can trigger a native wake-up override; the installed code uses sleep_wakeup_override and clears it when the schedule matches the requested state. For isolated native tests, the administrator can temporarily stop nabclockd over SSH, test wakeup via nc localhost 10543, then restore the service and normal schedule. Do not leave the service stopped in normal operation. Customized schedules before 03:00 use the preceding day. SSH administration uses a separate key; application SSH is restricted to the Native Adapter, with no sleep/wake operation or exposed Nabd port. Caution: test commands may produce sound, including at night.
-
-### Tests
-
-```bash
-cd gateway
-uv run --locked python -m unittest discover -s tests -v
-uv run --locked python ../scripts/test_music_instruments.py
-```
-
-The second test is optional and silent, requires the local SoundFont, FluidSynth, FFmpeg and FFprobe, and returns a nonzero exit code on failure. User validation: 92/128/128 instruments on December 5, 2026. Also check supervisor status and rejection of physical commands during sleep.
-
-## Authorized identities and OAuth sessions
-
-In the enki realm, set Offline Session Idle to 90 days, enable Offline Session Max Limited and set Offline Session Max to 365 days. Keep Access Token Lifespan at five minutes, Revoke Refresh Token enabled and Refresh Token Max Reuse at 0. In the enki-chatgpt client, set offline_access to Default and check effective user roles (offline_access and enki:speak). Do not modify the master realm. Check the offline session after reconnecting.
-
-Create family accounts without administrative roles. Obtain their UUIDs from Users > Details. In gateway/.env, replace ENKI_ALLOWED_SUB with ENKI_ALLOWED_SUBS (comma-separated list, no angle brackets). Keep UUIDs and secrets outside Git. Restart with bash stop.sh followed by bash start.sh --public. From gateway, run uv run --locked python -m unittest discover -s tests -v (178 Gateway/MCP tests).
-
-Revocation: remove the role and revoke only the affected user's sessions in Keycloak. To block new invocations without waiting for JWT expiry, also remove the UUID from .env and restart. Keep at least one authorized identity. Test the primary account and the second account independently; do not confuse automatic SSO with authentication of a second identity. Use a separate browser session if needed.
-
-Acceptance: public startup, renewal and restart validated for the existing account; actual second-identity acceptance and real-world revocation were not demonstrated in this test.
-
-## Native Adapter — initial installation and removal
+### Native Adapter — initial installation and removal
 
 Manual provisioning procedure derived from the qualified configuration; it has not been replayed end-to-end on a fresh Pi. The unencrypted application key enables unattended BatchMode: it is separate from the admin key, tightly restricted and must remain private. Retain an independent administrator SSH session and a backup of sshd_config. Stop the Gateway, confirm Enki is idle and use reserved IPv4 addresses. Do not expose TCP 22 or 10543 to the Internet.
 
@@ -228,7 +66,7 @@ Match User enki-adapter
 ```
 
 5. Substitute MAC_LAN_IP and PUBLIC_KEY. Validate `sudo sshd -t` and inspect `sudo sshd -T -C user=enki-adapter,host=nabaztag,addr=MAC_LAN_IP` (substitute address). Reload SSH (`sudo systemctl reload ssh` on Buster) only after successful syntax validation, retain the administrator session and test a second admin connection. Verify the adapter grants neither shell nor forwarding.
-6. Create the RAM spool and tmpfiles using the verified audio deployment procedure above below. Replace PI_LAN_IP with the reserved Pi address. From the Mac test state only:
+6. Create the RAM spool and tmpfiles as described under “Audio spool and adapter” below. Replace PI_LAN_IP with the reserved Pi address. From the Mac test state only:
 
 ```bash
 printf '%s\n' '{"operation":"state"}' | ssh -F /dev/null -T \
@@ -239,11 +77,11 @@ printf '%s\n' '{"operation":"state"}' | ssh -F /dev/null -T \
   -i ~/.ssh/enki_adapter_ed25519 enki-adapter@PI_LAN_IP
 ```
 
-7. Configure all seven native flags using gateway/.env.example, start and follow the verified 9.6/9.7 acceptance. Apply the firewall described later with rollback precautions. Wait for any native command to finish before replacing the script (the lock is on its inode). No automatic fallback on failure.
+7. Configure all seven native flags using gateway/.env.example. Apply the firewall described later with rollback precautions. Wait for any native command to finish before replacing the script (the lock is on its inode). No automatic fallback on failure.
 
 **Removal:** stop Gateway and wait for any native command to finish. Revoke the dedicated authorized key, remove only the added Match block after backup, validate sshd -t and reload while retaining administrator access. Remove adapter files and tmpfiles rule only after inspecting RAM files and confirming no process uses them; remove the dedicated user/group if unused elsewhere. Remove the local dedicated key and its configuration references after backup if needed. Keep the protective firewall unless explicitly restoring it. Do not remove or modify PyNab. Legacy transport requires deliberate flag reconfiguration and separate acceptance.
 
-## Verified audio acceptance
+### Audio spool and adapter
 
 For an already provisioned restricted adapter, create its RAM spool on the rabbit as administrator:
 
@@ -256,26 +94,6 @@ sudo systemd-tmpfiles --create /etc/tmpfiles.d/enki-audio.conf
 Deploy the versioned adapter to `/opt/enki-adapter/native_adapter.py` as root-owned mode 0644 using the separate administrator connection, when idle. Compare local and remote SHA-256. Keep household addresses, SSH keys and secrets outside Git. For initial SSH provisioning use the preceding Native Adapter section. Stop Gateway and wait for any native command to finish before updating the script.
 
 In gateway/.env set ENKI_NATIVE_STATE, ENKI_NATIVE_AUDIO and ENKI_NATIVE_VERIFIED_AUDIO to on (one definition each). Restart using the normal operating mode. From the repository root:
-
-```bash
-(cd gateway && uv run --locked python -m unittest discover -s tests)
-(cd native && python3 -m unittest discover -s tests)
-bash status.sh
-```
-
-Expected: 178 Gateway/MCP and 71 native adapter tests. Through the restricted SSH identity, submit an invalid verified_audio request (invalid token/digest): expect rejected/invalid_request; state must remain queryable. When awake and idle, test short and long speech through MCP; expect completed with “Audio integrity verified on Enki and native processing completed; not independent physical confirmation.” Confirm audible playback manually. As administrator check `sudo ls -la /dev/shm/enki-audio` after completion; expect no residual audio. Never automatically retry unknown. Combined choreography is not covered by this acceptance. These checks passed on December 5, 2026.
-
-## Verified expression acceptance
-
-Deploy the adapter supporting verified_expression using the verified audio deployment procedure above, then verify its SHA-256 and run the native tests (71 expected). With the Gateway stopped, verify that a structured expression with an insufficient declared audio duration or a raw animation opcode is rejected, and that state remains queryable. Enable ENKI_NATIVE_VERIFIED_EXPRESSION=on in gateway/.env along with ENKI_NATIVE_VERIFIED_AUDIO=on and ENKI_NATIVE_ANIMATION=on and their existing native prerequisites. Restart normally. Run the Gateway suite (170 expected, including the explicit-gain regression test).
-
-Through MCP test spoken expression with LEDs/ears, instrumental music with musical_animation, background music with speech, and outro with music-relative animation. Require explicit verified completion and confirm audible/visible behavior separately. Music volume is the requested amplitude gain in every placement (0.05–1), with no extra background reduction. Refresh MCP tool discovery after updating the server description. Check the RAM spool is empty after completion. The physical checks passed December 5–6, 2026. The extra gain regression test and refreshed tool discovery were subsequently confirmed. No PyNab change or new service is required.
-
-## Security operations — qualified configuration (December 6, 2026)
-
-Use the reference `gateway/.env.example` with actual reserved LAN addresses and all seven native flags on. Install the restricted adapter first; the SSH key and known_hosts must be locally configured. Keep `.env`, `.api-key`, private key and known_hosts at 0600 and runtime directory 0700. Do not copy household settings or credentials to Git. The adapter directory is root-owned; the dedicated user has a locked password, root-owned authorized_keys with source-IP restriction, restrict and forced command `/usr/bin/python3 -I /opt/enki-adapter/native_adapter.py`. Effective sshd settings disallow password/keyboard-interactive authentication, TTY, user rc and forwarding. RAM spool is recreated by tmpfiles with mode 0700 and adapter ownership.
-
-Qualified Mac environment (observed, not universal minimum requirements): macOS 26.6.2, uv 0.13.10, Python 3.12.16 for both isolated environments, Caddy 2.11.9, FFmpeg 9.1, FluidSynth 2.6.3, OpenJDK 25.0.5.1, Keycloak 26.8.2, PostgreSQL 17.12. Gateway uses `uv sync --locked --managed-python --python 3.12.16`. Kokoro's upstream lock differs from the physically qualified package set; do not blindly sync it. The locally recorded pre-migration package snapshot was restored using `uv pip sync` into a fresh 3.12.16 environment; 134 packages passed compatibility checks and the freeze comparison was unchanged after startup. The current 134-distinct-distribution inventory is now versioned under requirements/ (see [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md)), with a fresh-environment preparation recipe and read-only version checker. A fresh checkout and virtual environment were reconstructed successfully on the reference Mac, with all 134 versions matching and uv pip check passing. spaCy 3.8.5 was reported as yanked for incorrectly specified Python 3.13 support; the reference uses Python 3.12.16. This remains a version snapshot, not an artifact-hash lockfile or a qualified clean-machine installation. The separate real synthesis check passed on December 6, 2026 in the reconstructed environment after downloading and verifying the model: HTTP 200, non-silent MP3 (58,028 bytes, 3.62 seconds at 24 kHz), with backend logs showing MPS. See [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md) for evidence and limitations. This isolated synthesis check alone does not qualify actual supervisor startup or physical playback; the subsequent cutover acceptance is documented below. The local reference model/configuration and voice digests match the pinned upstream values; the accompanying SoundFont license was inspected. Gateway dependency check covered 33 packages. Python vulnerability scans covered installed indexed packages, not local/unindexed packages (Enki Gateway, Kokoro-FastAPI and en-core-web-sm). No comprehensive OS/native/Java CVE assessment.
 
 ### Raspberry Pi firewall installation and rollback
 
@@ -388,6 +206,193 @@ sudo systemctl disable --now enki-firewall.service
 sudo /etc/enki-firewall/rollback.sh
 ```
 
+<a id="mac"></a>
+
+## 2. Prepare the Mac
+
+From the repository root, prepare the Gateway environment and local files. Existing settings and keys are retained.
+
+```bash
+(umask 077; test -e gateway/.env || cp -n gateway/.env.example gateway/.env)
+(umask 077; set -C; test -e gateway/.api-key || openssl rand -hex 32 > gateway/.api-key)
+chmod 600 gateway/.env gateway/.api-key
+(cd gateway && uv sync --locked --managed-python --python 3.12.16)
+```
+
+- In `gateway/.env`, set `ENKI_URL` to `http://PI_LAN_IP:8080` and `AUDIO_URL` to `http://MAC_LAN_IP:8765`, substituting the reserved addresses. The latter must match `/opt/enki-adapter/audio-origin` on the Pi. NabWeb uses the Pi on port 80.
+- Keep all seven native flags enabled. Check `ENKI_NATIVE_SSH_KEY` and `ENKI_NATIVE_KNOWN_HOSTS` against the files prepared in step 1. Protect both with mode 0600 and the runtime directory with 0700.
+- Prepare the separate Kokoro checkout, environment, verified model and `ff_siwis` voice using the [component inventory](EXTERNAL_COMPONENTS.md). Run its standalone synthesis check before starting Enki. Install FFmpeg and FFprobe locally.
+- For music, install FluidSynth and place `FluidR3_GM.sf2` and its license in `music/soundfonts/`.
+
+## 3. Run in local mode
+
+### Startup
+
+The launch scripts use uv in the Gateway environment; they do not themselves guarantee locked dependencies. Prepare the environment with uv sync --locked, then check git status after startup. For verified audio, the origin configured in /opt/enki-adapter/audio-origin must match AUDIO_URL exactly.
+
+From the repository root:
+
+| Command | Services |
+|---|---|
+| `bash start.sh` | Kokoro and Gateway |
+| `bash start.sh --oauth` | + PostgreSQL, production Keycloak and MCP HTTP |
+| `bash start.sh --oauth --dns` | + DNS Updater, read-only |
+| `bash start.sh --oauth --dns-apply` | + DNS Updater, conditional writes |
+| `bash start.sh --public` | Six services: OAuth + Caddy HTTPS, no DNS Updater |
+| `bash start.sh --public --dns` | Seven services, read-only Gandi DNS |
+| `bash start.sh --public --dns-apply` | Seven services, conditional Gandi DNS writes |
+
+DNS options are mutually exclusive. Startup remains deliberate. The supervisor waits for HTTP responses from Kokoro, Gateway and, if requested, Keycloak and MCP; the DNS Updater is a monitoring process without a blocking readiness check. It rejects a second supervisor. The ready state guarantees neither physical playback nor DNS success, HTTPS availability or certificate availability.
+
+The supervisor isolates the Kokoro Python environment from the Gateway environment and sets API_LOG_LEVEL=WARNING, HF_HUB_OFFLINE=1 and HF_HUB_DISABLE_TELEMETRY=1 for Kokoro. Models must already be present. Updating models must be deliberate, with integrity and provenance checks; do not change expected hashes just to suppress a warning. Hub offline mode does not prohibit all outbound traffic.
+
+### Status and shutdown
+
+In another terminal:
+
+```bash
+cd ~/enki-nabaztag
+bash status.sh
+bash stop.sh
+```
+
+Status indicates processes, not their continuous health. Ctrl+C in the supervisor terminal also stops the services. The supervisor sends SIGTERM and then SIGKILL to remaining process groups after the shutdown timeout. PostgreSQL is shut down cleanly after its dependants (SIGINT). Inspector is independent.
+
+Check after shutdown:
+
+```bash
+lsof -nP -iTCP:8000 -iTCP:8001 -iTCP:8081 -iTCP:8880 -iTCP:8765 -iTCP:5432 -iTCP:8443 -sTCP:LISTEN
+```
+
+No Enki listener should remain. Identify any remaining process before stopping it.
+
+### REST testing
+
+Swagger: http://127.0.0.1:8000/docs (Authorize with the local key). Do not publish screenshots containing the key.
+
+- completed: correlated native completion; for verified audio the detail also attests integrity verification. No independent physical confirmation.
+- submitted: positive legacy NabBlockly response, not physical confirmation.
+- rejected, failed, canceled, expired: native execution outcomes; no cancellation tool exposed.
+- unknown: the command may have executed; do not retry automatically.
+- HTTP 502 with failed detail: identified failure before possible submission.
+- HTTP 409: known non-idle state; HTTP 429: concurrency or rate limiting; HTTP 503: disabled or unknown/unreachable state.
+
+The six physical POST endpoints are /v1/speech, /v1/leds, /v1/ears, /v1/animate, /v1/music and /v1/express. GET /v1/state and /v1/diagnostics require authentication; /v1/live and /v1/health are local and do not require a key. Health may return HTTP 200 with status degraded. Also test validation 422, lock 429 and disabling 503. Other HTTP errors (particularly authentication and validation) retain their meaning. MCP converts non-200 REST responses into generic errors; some transport and decoding errors become unknown (sometimes without message_id). Not every malformed response shape is covered.
+
+### Local disable switch
+
+```bash
+touch ~/enki-nabaztag/gateway/.speech-disabled
+```
+
+Blocks new commands and new audio downloads. Does not guarantee interruption of playback already underway. Deliberate reactivation: `rm ~/enki-nabaztag/gateway/.speech-disabled`.
+
+Private audio files, Enki source IP and random token valid for 600 seconds, automatic cleanup during normal operation. One command at a time; five-second interval after a definite native outcome. Uncertain outcomes add a conservative reservation (see architecture timeouts). Legacy mode reserves at least nominal duration. Abrupt shutdown may leave temporary files; marked orphan directories are cleaned by the running Gateway as described below.
+
+### State and availability tests
+
+The supervisor uses /v1/live for Gateway startup; /v1/health checks dependencies without blocking startup when the rabbit is unavailable. Query the four endpoints separately from the Mac:
+
+```bash
+curl -sS --max-time 15 http://127.0.0.1:8000/v1/live
+curl -sS --max-time 30 http://127.0.0.1:8000/v1/health
+curl -sS --max-time 30 http://127.0.0.1:8000/v1/state -H "Authorization: Bearer $(cat gateway/.api-key)"
+curl -sS --max-time 15 http://127.0.0.1:8000/v1/diagnostics -H "Authorization: Bearer $(cat gateway/.api-key)"
+```
+
+Refresh the plugin if needed to discover seven tools including enki_get_state. Test idle and asleep: physical commands are rejected outside idle (409) or when state is unknown (503). State queries remain available. Do not retry automatically.
+
+#### Night-time development
+
+Keep nabclockd running in normal operation. For a deliberate local test, a physical button click can trigger a native wake-up override; the installed code uses sleep_wakeup_override and clears it when the schedule matches the requested state. For isolated native tests, the administrator can temporarily stop nabclockd over SSH, test wakeup via nc localhost 10543, then restore the service and normal schedule. Do not leave the service stopped in normal operation. Customized schedules before 03:00 use the preceding day. SSH administration uses a separate key; application SSH is restricted to the Native Adapter, with no sleep/wake operation or exposed Nabd port. Caution: test commands may produce sound, including at night.
+
+#### Tests
+
+```bash
+cd gateway
+uv run --locked python -m unittest discover -s tests -v
+uv run --locked python ../scripts/test_music_instruments.py
+```
+
+The second test is optional and silent, requires the local SoundFont, FluidSynth, FFmpeg and FFprobe, and returns a nonzero exit code on failure. Also check supervisor status and rejection of physical commands during sleep.
+
+## 4. Configure OAuth and test MCP
+
+Set either `ENKI_ALLOWED_SUB` for one authorized Keycloak UUID or `ENKI_ALLOWED_SUBS` for a comma-separated list.
+
+### Authorized identities and OAuth sessions
+
+In the enki realm, set Offline Session Idle to 90 days, enable Offline Session Max Limited and set Offline Session Max to 365 days. Keep Access Token Lifespan at five minutes, Revoke Refresh Token enabled and Refresh Token Max Reuse at 0. In the enki-chatgpt client, set offline_access to Default and check effective user roles (offline_access and enki:speak). Do not modify the master realm. Check the offline session after reconnecting.
+
+Create family accounts without administrative roles. Obtain their UUIDs from Users > Details. In gateway/.env, replace ENKI_ALLOWED_SUB with ENKI_ALLOWED_SUBS (comma-separated list, no angle brackets). Keep UUIDs and secrets outside Git. Restart with bash stop.sh followed by bash start.sh --public. From gateway, run uv run --locked python -m unittest discover -s tests -v (178 Gateway/MCP tests).
+
+Revocation: remove the role and revoke only the affected user's sessions in Keycloak. To block new invocations without waiting for JWT expiry, also remove the UUID from .env and restart. Keep at least one authorized identity. Test the primary account and the second account independently; do not confuse automatic SSO with authentication of a second identity. Use a separate browser session if needed.
+
+Acceptance: public startup, renewal and restart validated for the existing account; actual second-identity acceptance and real-world revocation were not demonstrated in this test.
+
+### MCP testing
+
+To reproduce the historical local test, use separate local OAuth settings (appropriate issuer, audience, client and frontend URL). Do not modify the live public configuration. In local HTTP mode, start with --oauth. Start Inspector separately:
+
+```bash
+npx -y @modelcontextprotocol/inspector@latest
+```
+
+Streamable HTTP transport, URL http://127.0.0.1:8001/mcp, OAuth client enki-inspector (public, no secret), scope openid, local redirect http://127.0.0.1:6274/oauth/callback. Use the dedicated user, not the Keycloak administrator. Clear Inspector's OAuth state and reauthenticate if needed. Never share tokens.
+
+Verify discovery of all seven tools: enki_get_state (read-only), enki_speak (short sentence, then over 1,000 characters up to 2,000), enki_set_leds, enki_move_ears, enki_animate, enki_play_music (original composition with optional choreography), enki_express (speech with music and/or animation). Invoke physical commands only on request, with Enki awake and idle, respecting the lock and rate limit. Left/right refer to Enki's own anatomy. Check the end of animations and the return to idle. Test authentication failures using local test procedures. Verify actual speech.
+
+In stdio mode, start only the required services; the MCP client launches its own process: `uv --directory /path/to/enki-nabaztag/gateway run --locked python mcp_server.py`. This local mode does not use OAuth.
+
+## 5. Enable public access
+
+Set `ENKI_HOME_GATEWAY_MAC` to the home router’s MAC address. For optional Gandi updates, store the token in Keychain under service `Enki-Gandi-LiveDNS`, account `enki`.
+
+### Public-mode operations
+
+**Hostname configuration.** Set the following values in gateway/.env, replacing the example hostname with a DNS name you control and its public A record. Configure the Keycloak enki realm (public frontend URL), confidential client, audience, allowed redirects and MFA consistently. The supervisor checks URL consistency and passes the hostname to Caddy. The --public mode alone does not use Gandi or ipify.
+
+```dotenv
+ENKI_PUBLIC_HOST=enki.example.net
+ENKI_OAUTH_ISSUER=https://enki.example.net/realms/enki
+ENKI_MCP_RESOURCE=https://enki.example.net/mcp
+ENKI_OAUTH_AUDIENCE=https://enki.example.net/mcp
+ENKI_OAUTH_CLIENT=enki-chatgpt
+# Fill in actual values locally:
+ENKI_CADDY_BIND=
+ENKI_HOME_GATEWAY_MAC=
+# Only for --dns / --dns-apply:
+# ENKI_DNS_ZONE=example.net
+# ENKI_DNS_RECORD=enki
+```
+
+The public hostname must be an ASCII DNS name with no port, path or wildcard; OAuth URLs must match exactly. Caddy binds only to the reserved LAN IPv4 of the Mac; HTTP/1.1 and HTTP/2, no HTTP/3, and Server header removal. Check the public OIDC discovery metadata before connecting clients. Do not expose administrative interfaces. Without the DNS Updater, home-network verification relies on the physical route, gateway MAC and reserved local address; Gandi/ipify route checks are reserved for DNS operations.
+
+The home router forwards only TCP 443 to port 8443 on the reserved Mac. Caddy uses TLS-ALPN-01 and renews the certificate automatically when the service and network are available. Do not open port 80 or internal ports. The supervisor checks the home network before and during public mode; this check is not a cryptographic guarantee. In an incident, disable the NAT rule and stop the supervisor. Do not let another service listen on port 8443 while the NAT rule is active.
+
+ChatGPT: public HTTPS MCP server, preregistered OAuth client enki-chatgpt, client_secret_post, exact callback https://chatgpt.com/connector_platform_oauth_redirect, scope openid, additional OIDC disabled. See Authorized identities and OAuth sessions below for offline_access configuration. Do not publish or share the plugin. Refresh tools after MCP changes. The client composes messages and submits text, original music and/or a LED/ear timeline depending on the tool; no arbitrary external files. No microphone access is added. From an external network, check MCP/OIDC metadata (200), anonymous MCP access (401), administrative and internal API routes (404). Test verbatim playback, reformulation, recipient handling and absence of unsolicited invocation. Never automatically retry an unknown result.
+
+The external tests performed do not constitute an exhaustive audit. Actual certificate renewal and a DNS write following an IP change remain to be tested.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md).
+
+### DNS Updater (Gandi, optional)
+
+Set ENKI_DNS_ZONE and ENKI_DNS_RECORD (zone and relative non-apex name) in gateway/.env. They must identify an existing single-value A record; if ENKI_PUBLIC_HOST is set, the hostnames must match. ENKI_HOME_GATEWAY_MAC and the Keychain token are required. Launch this service only if Gandi is your DNS provider.
+
+Standalone mode must not run alongside the supervised watcher. From gateway/:
+
+```bash
+uv run --locked python ../scripts/dns_updater.py
+```
+
+Read-only. To verify rejection of an unknown router, even in write mode:
+
+```bash
+ENKI_HOME_GATEWAY_MAC=00:00:00:00:00:00 uv run --locked python ../scripts/dns_updater.py --apply
+```
+
+Expected: DNS skipped. On the recognized network, --apply permits a write only if the public IPv4 address differs. --watch repeats every 300 seconds. The script preserves the TTL and checks Gandi's response after writing. Actual writing following a real IP change has not yet been validated. Do not artificially trigger a DNS change. MAC addresses and routes do not provide cryptographic authentication and cannot detect every VPN. Process status alone is insufficient: read DNS messages.
 
 ### Audio spool and public access checks
 
@@ -395,21 +400,31 @@ On the Mac, inspect only directory metadata: `find "${TMPDIR:-/tmp}" -maxdepth 1
 
 Run the Gateway and native suites (178 and 71 tests). Check public metadata returns 200, admin/internal routes 404, anonymous and invalid-bearer POST /mcp 401 with WWW-Authenticate. Check Server and Alt-Svc are absent on tested public responses. Use the actual public hostname and a separate mobile network for external checks. Confirm playback manually only with Enki awake and idle; an asleep rejection is expected. See architecture for residual risks.
 
-## Final v1.0.0 acceptance
+## Maintenance and troubleshooting
 
-On December 6, 2026, all 254 automated tests passed. Deployment checks and physical acceptance are detailed below. Not every failure scenario was reproduced on hardware.
+### Tests and code updates
 
-## Generic distribution qualification
-
-December 6, 2026 cutover acceptance: the independent source tree started with `bash start.sh --public` on the reference infrastructure (six running services; no DNS Updater). `/v1/health` returned `status: ok` for gateway, enki, speech and music. All 134 Kokoro versions still matched after startup. The existing remote MCP connection returned idle, available and commands enabled, with no physical command submitted. Subsequent remote MCP physical acceptance passed: speech alone, original instrumental music and speech followed by a synchronized original musical outro. All three returned completed with explicit audio integrity verification; the user confirmed complete playback, music placement, LED changes, ear movements and return to the initial state. An initial invalid music request returned HTTP 422 before the corrected composition succeeded. No automatic retry of an uncertain physical outcome was involved. After physical acceptance, `/dev/shm/enki-audio` was empty, mode 0700, owner and group enki-adapter. All 19 HTTPS checks with TLS verification enabled passed from the home-network Mac: 14 forbidden paths returned 404 (root, administration, master realm, documentation, REST endpoints and metrics), three public metadata endpoints returned 200 (MCP resource, OIDC discovery and JWKS), and two MCP tools/list requests returned 401 (missing and invalid token). A separate mobile-network check was then confirmed by the user: Wi-Fi disabled, public MCP resource metadata and OIDC discovery accessible, /admin/ and /docs returning Not found. This targeted browser check is not an exhaustive external exposure assessment.
-
-All three Caddyfiles were adapted successfully on December 6, 2026 with synthetic settings. Two formatting warnings, no syntax error. To also check the public HTTPS configuration's adapted JSON structure, run from the root:
+From the repository root, without stopping Enki or creating local configuration:
 
 ```bash
-python3 scripts/check_caddy_config.py
+bash test.sh
+# Optional: bash test.sh -v
 ```
 
-This check passed on December 6, 2026 with Caddy on the reference Mac: expected hostname/listener, HTTP/1.1 and HTTP/2, two MCP routes, seven identity path patterns, loopback upstreams, forwarded headers, disabled admin API, Server header removal and default 404. This static check does not start Caddy or exercise actual requests, authentication or TLS. It is separate from the 254 automated tests and requires Caddy to be installed.
+The script checks the lockfile, uses the Gateway uv environment and copies only Python files to a private temporary directory. It supplies a synthetic REST key and documentation-only addresses, without loading .env, the actual key or inherited Enki environment variables. Native flags are disabled in this test environment; dedicated tests simulate them. No production service is started; isolated HTTP tests use ephemeral loopback ports. The temporary copy is removed on normal exit, including when tests fail.
 
+The v1.0.1 suite comprises 178 Gateway/MCP, 71 native and 13 configuration/DNS tests, 262 in total. The new tests compare both MTL encoders; Ruff checks the source in CI. All tests must pass before a tag. Updating the running installation remains a separate operation: stop the affected services before changing their code or configuration, check the repository, fetch the changes and prepare dependencies with uv sync --locked. Inspect any lockfile diff before committing.
 
-All three suites were run separately on macOS on December 6, 2026: 254 tests passed. Use `bash test.sh` to reproduce them without hardware. The isolated runner subsequently passed all 254 tests on macOS; the first Ubuntu GitHub Actions workflow (commit ee1b65a) also succeeded. The static Caddy check, public HTTPS startup without DNS Updater, existing remote MCP access and physical acceptance on the reference infrastructure also passed. Standalone local/OAuth-only startup, comprehensive external exposure assessment and live optional DNS operations are distinct checks; no DNS write is required for qualification. Automated tests require no real DNS changes.
+### Music rendering prerequisites and tests
+
+Install FluidSynth with brew install fluid-synth. Place FluidR3_GM.sf2 and its license in music/soundfonts/ at the repository root (outside Git). Check fluidsynth --version. FFmpeg and FFprobe remain required. No new service needs to be started. From gateway, run uv run --locked python -m unittest discover -s tests -v. Restart in the usual mode (bash stop.sh followed by bash start.sh --public, or --public --dns / --public --dns-apply if desired). In local Swagger, test /v1/music and then /v1/express with music (intro/background/outro) and musical_animation. Check 401 without a key, 422 for an invalid composition, ear limits and absence of speech regressions. Refresh the Enki plugin tools in ChatGPT and check discovery of seven MCP tools, then test an original composition and a remote musical expression. Do not automatically retry commands with unknown status.
+
+### Troubleshooting
+
+- Kokoro: check models are present and port 8880; exceptions may contain sensitive data, so review logs before sharing.
+- Gateway: port 8000, local configuration and integrated audio server on 8765. Do not run a legacy audio server in parallel.
+- OAuth: port 8081, MCP 8001, issuer, audience, client, subject and role; previously issued tokens may remain valid until expiry.
+- Speech/music: check /v1/health, idle state, audio address and Pi root-owned origin, SSH key/known_hosts, RAM spool, FFprobe, FluidSynth and SoundFont. Verified audio SSH invocation timeout is audio duration +70 s, excluding lock wait; legacy NabBlockly read timeout is nominal duration +30 s. Never retry unknown automatically.
+- DNS: check home network, local MAC, routes and Keychain without disclosing credentials.
+
+[Acceptance record](ACCEPTANCE.md)
