@@ -1,4 +1,6 @@
-# Security policy / Politique de sécurité
+# Security policy
+
+[English](SECURITY.md) | [Français](SECURITY_FR.md)
 
 Enki controls a physical device in a household. Security and privacy take priority over convenience. This is a personal project, provided under Apache-2.0 without a support or response-time commitment.
 
@@ -22,15 +24,3 @@ Include the affected version or commit, relevant component, prerequisites, impac
 - Enki does not implement household listening or microphone access. Avoid transmitting information recipients or bystanders should not hear.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md), [STARTUP.md](STARTUP.md) and [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md) for the controls, reference environment and limitations. Third-party vulnerabilities should also be reported through the affected upstream project's security process.
-
----
-
-## Français
-
-Le périmètre de signalement est la version de référence v1.0.1 ou la branche main actuelle, sans engagement de maintenance des anciennes versions ni délai de réponse garanti.
-
-Utiliser le [signalement privé des vulnérabilités](https://github.com/NaoplayCBI/enki-nabaztag/security/advisories) lorsqu'il est disponible. Sinon, demander au mainteneur un canal confidentiel sans publier de détails techniques. Indiquer version, composant, prérequis, impact et reproduction isolée. Ne jamais joindre de secrets, de données personnelles, de jetons, d'adresses réelles ou de détails exploitables dans une issue publique. Ne pas tester une installation domestique sans autorisation explicite.
-
-Ne pas exposer directement les services internes ou le Raspberry Pi à Internet. Le mode HTTPS est facultatif et repose sur un filtrage explicite des routes et une autorisation OAuth. Le transport natif vérifié est recommandé ; aucun repli automatique ni rejeu en cas de résultat incertain. L'ancien OS du Pi, le trafic audio LAN non chiffré et les interfaces historiques non authentifiées restent des risques. Enki n'est pas un dispositif de sécurité ou d'alerte d'urgence.
-
-Voir [ARCHITECTURE_FR.md](ARCHITECTURE_FR.md), [STARTUP_FR.md](STARTUP_FR.md) et [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md).

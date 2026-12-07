@@ -1,10 +1,10 @@
-# Third-party components and attribution / Composants tiers et attribution
+# Third-party components and attribution
+
+[English](THIRD_PARTY_NOTICES.md) | [Français](THIRD_PARTY_NOTICES_FR.md)
 
 Enki project source is licensed under Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)). This repository distributes Enki source, tests and documentation, not the binaries, model weights, voice packs, SoundFonts, operating systems or complete source trees of the external products below. Install those separately from trusted sources, and retain their original license and copyright notices. Their licenses are not replaced by Enki's license.
 
-Le dépôt distribue les sources d'Enki, ses tests et sa documentation, et non les binaires, modèles, voix, banques de sons, systèmes d'exploitation ou dépôts complets des composants externes. Installer ces composants séparément, depuis des sources de confiance, en conservant leurs licences et mentions d'origine.
-
-## Runtime components / Composants d'exécution
+## Runtime components
 
 | Component | Upstream license or status | Use by Enki |
 |---|---|---|
@@ -24,10 +24,8 @@ Le dépôt distribue les sources d'Enki, ses tests et sa documentation, et non l
 
 The Gateway's Python dependencies are declared in [gateway/pyproject.toml](gateway/pyproject.toml) and pinned in [gateway/uv.lock](gateway/uv.lock). Those files are a dependency inventory, not a complete license manifest. The installed distributions' license metadata and notices must be checked before bundling any dependencies. The GitHub Actions workflow uses separately distributed tools; it does not redistribute them.
 
-## Scope of the review / Périmètre de la revue
+## Scope of the review
 
-Upstream project licenses were reviewed on December 6, 2026. This is a preliminary source-distribution inventory, not an exhaustive audit of every transitive dependency, binary build, model, voice asset or installed version. The exact Kokoro source revision and observed SoundFont digest are now recorded in [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md). The installed Kokoro version inventory, main model/configuration and reference voice integrity, and accompanying SoundFont license are recorded there. Fresh source and Python environment reconstruction succeeded on the reference Mac. Real French MP3 synthesis in that environment also passed after downloading and verifying the pinned model assets. Complete artifact provenance (including the exact SoundFont acquisition artifact and other speech assets) still requires confirmation. The installed PyNab and NabBlockly revisions match the official v1.0.2 and v1.0.3 tags respectively, and are recorded in EXTERNAL_COMPONENTS.md. NabBlockly's general license remains unidentified; its code is not redistributed. The Native Adapter is a separate process communicating with Nabd over its local protocol; Enki neither distributes nor modifies PyNab. This separation is relevant to licensing but is not a blanket legal determination for future combined distributions. Reassess licensing before shipping a bundled image, binary distribution or copied upstream code.
-
-La revue concerne la distribution des sources. Les licences et versions exactes des composants effectivement installés, ainsi que l'origine des modèles et banques de sons, restent à rapprocher de cet inventaire. Toute distribution combinée ou reprise de code tiers nécessite une nouvelle analyse.
+Upstream project licenses were reviewed on December 6, 2026. This is a preliminary source-distribution inventory, not an exhaustive audit of every transitive dependency, binary build, model, voice asset or installed version. The exact Kokoro source revision and observed SoundFont digest are now recorded in [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md). The installed Kokoro version inventory, main model/configuration and reference voice integrity, and accompanying SoundFont license are recorded there. Fresh source and Python environment reconstruction succeeded on the reference Mac. Real French MP3 synthesis in that environment also passed after downloading and verifying the pinned model assets. Complete artifact provenance (including the exact SoundFont acquisition artifact and other speech assets) still requires confirmation. The installed PyNab and NabBlockly revisions match the official v1.0.2 and v1.0.3 tags respectively, and are recorded in the component inventory. NabBlockly's general license remains unidentified; its code is not redistributed. The Native Adapter is a separate process communicating with Nabd over its local protocol; Enki neither distributes nor modifies PyNab. This separation is relevant to licensing but is not a blanket legal determination for future combined distributions. Reassess licensing before shipping a bundled image, binary distribution or copied upstream code.
 
 Nabaztag and TagTagTag are names of the respective external projects/products. Enki is an independent project; its name and documentation do not imply endorsement or official affiliation.

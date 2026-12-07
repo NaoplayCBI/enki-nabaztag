@@ -1,8 +1,8 @@
-## Change / Modification
+## Change
 
 Describe the problem and the focused change.
 
-## Verification / Vérification
+## Verification
 
 Describe the tests and results. Distinguish mocked tests, actual integration tests and physical confirmation.
 
@@ -14,4 +14,4 @@ Describe the tests and results. Distinguish mocked tests, actual integration tes
 - [ ] No secrets, personal deployment configuration, voice/model files or SoundFonts are included.
 - [ ] Third-party attribution, rights and dependency changes have been reviewed.
 
-For vulnerabilities, do not submit an exploit or fix publicly before coordinating disclosure via SECURITY.md.
+For vulnerabilities, do not submit an exploit or fix publicly before coordinating disclosure as described in the [security policy](https://github.com/NaoplayCBI/enki-nabaztag/blob/main/SECURITY.md).

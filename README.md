@@ -50,8 +50,14 @@ The Gateway exposes domain capabilities independently of the speech engine and N
 |---|---|---|
 | Software architecture, components, interfaces, call flows, security and limitations | [ARCHITECTURE.md](ARCHITECTURE.md) | [ARCHITECTURE_FR.md](ARCHITECTURE_FR.md) |
 | Prerequisites, local configuration, startup, shutdown, tests and public-mode operations | [STARTUP.md](STARTUP.md) | [STARTUP_FR.md](STARTUP_FR.md) |
+| Gateway and MCP adapter | [gateway/README.md](gateway/README.md) | [gateway/README_FR.md](gateway/README_FR.md) |
+| External component provenance | [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md) | [EXTERNAL_COMPONENTS_FR.md](EXTERNAL_COMPONENTS_FR.md) |
+| Third-party licenses and attribution | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | [THIRD_PARTY_NOTICES_FR.md](THIRD_PARTY_NOTICES_FR.md) |
+| Changelog | [CHANGELOG.md](CHANGELOG.md) | [CHANGELOG_FR.md](CHANGELOG_FR.md) |
+| Contribution guide | [CONTRIBUTING.md](CONTRIBUTING.md) | [CONTRIBUTING_FR.md](CONTRIBUTING_FR.md) |
+| Security policy | [SECURITY.md](SECURITY.md) | [SECURITY_FR.md](SECURITY_FR.md) |
 
-Start with the architecture to understand the system, then consult the operations guide to install or start it. See [external component provenance](EXTERNAL_COMPONENTS.md), [changelog](CHANGELOG.md), [contribution guide](CONTRIBUTING.md) and [security policy](SECURITY.md).
+Start with the architecture to understand the system, then consult the operations guide to install or start it.
 
 ## Capabilities — v1.0.1
 
@@ -109,3 +115,7 @@ All three suites use a temporary copy of Python files and a synthetic key, witho
 ## License
 
 Copyright 2026 Christophe Bandini. Project code is licensed under [Apache-2.0](LICENSE); see [NOTICE](NOTICE). External components, speech models and SoundFonts retain their own licenses. No speech models or SoundFonts are distributed in this repository. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for external components and their licenses.
+
+## Acknowledgements
+
+Enki was designed and developed by Christophe Bandini with the assistance of OpenAI Codex.

@@ -46,12 +46,18 @@ La Gateway expose des capacités métier indépendantes du moteur vocal et des i
 
 ## Documentation
 
-| Document | Contenu |
-|---|---|
-| [ARCHITECTURE_FR.md](ARCHITECTURE_FR.md) | Architecture logicielle, composants, interfaces, cinématique des appels, sécurité et limites. |
-| [STARTUP_FR.md](STARTUP_FR.md) | Prérequis, configuration locale, démarrage, arrêt, tests et exploitation du mode public. |
+| Document | Français | English |
+|---|---|---|
+| Architecture logicielle, composants, interfaces, cinématique des appels, sécurité et limites | [ARCHITECTURE_FR.md](ARCHITECTURE_FR.md) | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Prérequis, configuration locale, démarrage, arrêt, tests et exploitation du mode public | [STARTUP_FR.md](STARTUP_FR.md) | [STARTUP.md](STARTUP.md) |
+| Gateway et adaptateur MCP | [gateway/README_FR.md](gateway/README_FR.md) | [gateway/README.md](gateway/README.md) |
+| Provenance des composants externes | [EXTERNAL_COMPONENTS_FR.md](EXTERNAL_COMPONENTS_FR.md) | [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md) |
+| Licences et attribution des composants tiers | [THIRD_PARTY_NOTICES_FR.md](THIRD_PARTY_NOTICES_FR.md) | [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) |
+| Historique des versions | [CHANGELOG_FR.md](CHANGELOG_FR.md) | [CHANGELOG.md](CHANGELOG.md) |
+| Guide de contribution | [CONTRIBUTING_FR.md](CONTRIBUTING_FR.md) | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Politique de sécurité | [SECURITY_FR.md](SECURITY_FR.md) | [SECURITY.md](SECURITY.md) |
 
-Commencer par l'architecture pour comprendre le système, puis consulter le guide d'exploitation pour l'installer ou le démarrer. Voir aussi la [provenance des composants](EXTERNAL_COMPONENTS.md), l'[historique des versions](CHANGELOG.md), le [guide de contribution](CONTRIBUTING.md) et la [politique de sécurité](SECURITY.md).
+Commencer par l'architecture pour comprendre le système, puis consulter le guide d'exploitation pour l'installer ou le démarrer.
 
 ## Capacités — v1.0.1
 
@@ -64,7 +70,7 @@ Ces capacités sont exposées par une API REST authentifiée et sept outils MCP.
 
 ## Installation et exploitation
 
-La configuration de référence utilise un Mac Apple Silicon pour les services locaux et un Raspberry Pi avec une carte TagTagTag et PyNab pour le Nabaztag. Les composants externes sont installés séparément. Consulter le [guide d'exploitation](STARTUP_FR.md) et l'[inventaire des composants](EXTERNAL_COMPONENTS.md) pour les prérequis, versions qualifiées, paramètres locaux et installation de l'adaptateur natif.
+La configuration de référence utilise un Mac Apple Silicon pour les services locaux et un Raspberry Pi avec une carte TagTagTag et PyNab pour le Nabaztag. Les composants externes sont installés séparément. Consulter le [guide d'exploitation](STARTUP_FR.md) et l'[inventaire des composants](EXTERNAL_COMPONENTS_FR.md) pour les prérequis, versions qualifiées, paramètres locaux et installation de l'adaptateur natif.
 
 Le mode local est le mode par défaut. Une exposition MCP distante est facultative, avec Caddy, HTTPS, Keycloak OAuth et PostgreSQL. La surveillance DNS Gandi est également facultative.
 
@@ -83,7 +89,7 @@ Dans un autre terminal, `bash status.sh` indique l'état des services et `bash s
 - Pas d'accès au microphone, d'écoute du foyer, de réveil distant ni de repli automatique vers le transport historique.
 - Un achèvement natif ne prouve pas qu'un message a été entendu ; aucun rejeu automatique si le résultat est incertain.
 
-Ne pas exposer directement les services internes ou les interfaces du Raspberry Pi à Internet. L'OS historique du Pi est obsolète, le trafic audio LAN n'est pas chiffré et certaines interfaces historiques sont dépourvues d'authentification. Consulter la [politique de sécurité](SECURITY.md) et les [limites détaillées](ARCHITECTURE_FR.md).
+Ne pas exposer directement les services internes ou les interfaces du Raspberry Pi à Internet. L'OS historique du Pi est obsolète, le trafic audio LAN n'est pas chiffré et certaines interfaces historiques sont dépourvues d'authentification. Consulter la [politique de sécurité](SECURITY_FR.md) et les [limites détaillées](ARCHITECTURE_FR.md).
 
 ## Qualification
 
@@ -108,4 +114,8 @@ Les trois suites s'exécutent dans une copie temporaire des fichiers Python, ave
 
 ## Licence
 
-Copyright 2026 Christophe Bandini. Code du projet sous [Apache-2.0](LICENSE) ; voir [NOTICE](NOTICE). Les composants externes, les modèles vocaux et les SoundFonts conservent leurs licences propres. Aucun modèle ni SoundFont n'est distribué dans ce dépôt. Voir [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) pour les composants externes et leurs licences.
+Copyright 2026 Christophe Bandini. Code du projet sous [Apache-2.0](LICENSE) ; voir [NOTICE](NOTICE). Les composants externes, les modèles vocaux et les SoundFonts conservent leurs licences propres. Aucun modèle ni SoundFont n'est distribué dans ce dépôt. Voir [THIRD_PARTY_NOTICES_FR.md](THIRD_PARTY_NOTICES_FR.md) pour les composants externes et leurs licences.
+
+## Remerciements
+
+Enki a été conçu et développé par Christophe Bandini avec l'assistance d'OpenAI Codex.

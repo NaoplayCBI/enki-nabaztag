@@ -1,4 +1,6 @@
-# Changelog / Historique des versions
+# Changelog
+
+[English](CHANGELOG.md) | [Français](CHANGELOG_FR.md)
 
 ## v1.0.1 — Maintenance
 
@@ -10,9 +12,7 @@
 
 The REST/MCP contracts, runtime dependency versions, native adapter and deployment configuration are unchanged. Physical acceptance evidence below is from the v1.0.0 implementation; this maintenance update is validated separately by the automated suites.
 
-**Français :** suppression de l'échafaudage Python, description du paquet, clarification de l'accès local JWKS, corrections de lint, contrôle Ruff en CI et huit nouveaux tests de parité MTL (262 tests au total). Contrats REST/MCP, dépendances d'exécution, adaptateur natif et configuration de déploiement inchangés. La recette physique ci-dessous concerne l'implémentation v1.0.0.
-
-## v1.0.0 — Initial public release / Première version publique
+## v1.0.0 — Initial public release
 
 First public source release, with configurable deployment settings, based on the implementation qualified on the reference infrastructure on December 6, 2026. The release version update changes version identifiers, not runtime behavior. The physical and integration evidence below was collected before that update.
 
@@ -40,11 +40,3 @@ First public source release, with configurable deployment settings, based on the
 Pre-publication confidentiality review (snapshot `a3981ee`, December 6, 2026): Gitleaks scanned 19 commits and reported no leaks. A separate local exact-value search covered all 19 reachable commits and 134 distinct blobs against 19 known private values, with zero matches. The history has one root and no merge commits; all 19 author and 19 committer email fields use GitHub noreply addresses. These targeted checks are not a guarantee of absence of every secret or personal datum.
 
 See [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md) and the [operations guide](STARTUP.md) for precise evidence and limitations. Reference deployment acceptance is not evidence of qualification on a clean machine or of comprehensive external HTTPS exposure verification. The obsolete historical Pi OS, unencrypted LAN audio and legacy unauthenticated web interfaces remain documented risks. No guaranteed acoustic confirmation.
-
-## Français
-
-Première version publique, fondée sur l'implémentation qualifiée le 6 décembre 2026. La mise à jour du numéro de version ne modifie pas le comportement fonctionnel ; les preuves physiques et d'intégration ci-dessous ont été recueillies avant cette mise à jour.
-
-Capacités : synthèse et musique locales, commandes physiques et consultation d'état via REST/MCP, transport natif vérifié, OAuth facultatif, autonomie de PyNab et configuration de déploiement générique.
-
-254 tests automatisés réussis, reconstruction de Kokoro sur le Mac de référence et synthèse française réelle validée. La bascule publique sans DNS Updater et la recette physique MCP distante (parole, musique originale et expression synchronisée) ont réussi sur l'infrastructure de référence. Les recettes physiques de référence, les limites et les preuves sont consignées dans [STARTUP_FR.md](STARTUP_FR.md) et [EXTERNAL_COMPONENTS.md](EXTERNAL_COMPONENTS.md). Le résultat ne constitue pas une qualification sur machine vierge ni une garantie de restitution physique.
